@@ -1,0 +1,3885 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PLĐC Master — Liquid Glass Study Studio</title>
+  
+  <!-- Google Fonts: Be Vietnam Pro & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Canvas Confetti for celebrations -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          animation: {
+            'blob-slow': 'blob 18s infinite alternate ease-in-out',
+            'blob-reverse': 'blobReverse 22s infinite alternate ease-in-out',
+            'float': 'float 6s ease-in-out infinite',
+            'shake': 'shake 0.45s cubic-bezier(.36,.07,.19,.97) both',
+            'pop': 'pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+            'slide-up': 'slideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+          },
+          keyframes: {
+            blob: {
+              '0%': { transform: 'translate(0px, 0px) scale(1) rotate(0deg)' },
+              '33%': { transform: 'translate(40px, -60px) scale(1.12) rotate(12deg)' },
+              '66%': { transform: 'translate(-30px, 30px) scale(0.92) rotate(-8deg)' },
+              '100%': { transform: 'translate(20px, -20px) scale(1.05) rotate(5deg)' },
+            },
+            blobReverse: {
+              '0%': { transform: 'translate(0px, 0px) scale(1.05)' },
+              '50%': { transform: 'translate(-50px, 40px) scale(0.9)' },
+              '100%': { transform: 'translate(35px, -35px) scale(1.1)' },
+            },
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-6px)' },
+            },
+            shake: {
+              '10%, 90%': { transform: 'translate3d(-2px, 0, 0)' },
+              '20%, 80%': { transform: 'translate3d(4px, 0, 0)' },
+              '30%, 50%, 70%': { transform: 'translate3d(-6px, 0, 0)' },
+              '40%, 60%': { transform: 'translate3d(6px, 0, 0)' },
+            },
+            pop: {
+              '0%': { transform: 'scale(0.96)', opacity: '0.7' },
+              '60%': { transform: 'scale(1.015)', opacity: '1' },
+              '100%': { transform: 'scale(1)', opacity: '1' },
+            },
+            slideUp: {
+              '0%': { opacity: '0', transform: 'translateY(18px) scale(0.98)' },
+              '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --glass-bg: rgba(255, 255, 255, 0.58);
+      --glass-bg-elevated: rgba(255, 255, 255, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.75);
+      --glass-highlight: rgba(255, 255, 255, 0.9);
+      --glass-shadow: 0 20px 50px -12px rgba(15, 23, 42, 0.14), 0 4px 16px -2px rgba(15, 23, 42, 0.06);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --bg-base: #eef2ff;
+    }
+
+    html.dark {
+      --glass-bg: rgba(17, 24, 39, 0.52);
+      --glass-bg-elevated: rgba(30, 41, 59, 0.65);
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --glass-highlight: rgba(255, 255, 255, 0.25);
+      --glass-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.65), 0 0 1px 1px rgba(255, 255, 255, 0.08);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --bg-base: #050814;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: 'Be Vietnam Pro', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.5s cubic-bezier(0.16, 1, 0.3, 1), color 0.3s ease;
+    }
+
+    /* Liquid Glass Core Material */
+    .liquid-glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow), inset 0 1px 1px 0 var(--glass-highlight);
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .liquid-glass-elevated {
+      background: var(--glass-bg-elevated);
+      backdrop-filter: blur(36px) saturate(210%);
+      -webkit-backdrop-filter: blur(36px) saturate(210%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow), inset 0 1.5px 1px 0 var(--glass-highlight);
+    }
+
+    /* Interactive Liquid Option Pill */
+    .liquid-option {
+      position: relative;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.42);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), 
+                  background 0.25s ease, 
+                  border-color 0.25s ease, 
+                  box-shadow 0.25s ease,
+                  opacity 0.25s ease;
+    }
+
+    html.dark .liquid-option {
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .liquid-option:not(:disabled):hover {
+      transform: translateY(-2px) scale(1.008);
+      background: rgba(255, 255, 255, 0.72);
+      border-color: rgba(56, 189, 248, 0.65);
+      box-shadow: 0 12px 28px -6px rgba(14, 165, 233, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    html.dark .liquid-option:not(:disabled):hover {
+      background: rgba(255, 255, 255, 0.11);
+      border-color: rgba(56, 189, 248, 0.55);
+      box-shadow: 0 12px 30px -6px rgba(56, 189, 248, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .liquid-option:not(:disabled):active {
+      transform: scale(0.985);
+    }
+
+    /* Wrong State */
+    .liquid-option.is-wrong {
+      background: rgba(244, 63, 94, 0.16) !important;
+      border-color: rgba(244, 63, 94, 0.65) !important;
+      box-shadow: 0 0 24px rgba(244, 63, 94, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+      opacity: 0.78;
+      cursor: not-allowed;
+    }
+
+    /* Correct State */
+    .liquid-option.is-correct {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.26), rgba(6, 182, 212, 0.22)) !important;
+      border-color: rgba(52, 211, 153, 0.85) !important;
+      box-shadow: 0 0 32px rgba(16, 185, 129, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.45) !important;
+      transform: scale(1.012);
+    }
+
+    /* Specular light sheen on primary buttons */
+    .liquid-btn-primary {
+      background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 55%, #8b5cf6 100%);
+      box-shadow: 0 10px 28px -6px rgba(99, 102, 241, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.55);
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .liquid-btn-primary:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 16px 34px -6px rgba(99, 102, 241, 0.7), inset 0 1px 1px rgba(255, 255, 255, 0.75);
+    }
+    .liquid-btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.6);
+    }
+
+    /* Word Bank Chip */
+    .word-chip {
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .word-chip:hover:not(:disabled) {
+      transform: translateY(-2px) scale(1.04);
+    }
+    .word-chip:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- Ambient Liquid Background Orbs -->
+  <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+    <!-- Deep Mesh Base -->
+    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-sky-400/20 via-transparent to-transparent dark:from-sky-900/30"></div>
+    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_var(--tw-gradient-stops))] from-indigo-400/20 via-transparent to-transparent dark:from-indigo-950/50"></div>
+    
+    <!-- Floating Liquid Spheres -->
+    <div class="absolute -top-24 -left-24 w-[28rem] h-[28rem] rounded-full bg-gradient-to-tr from-sky-400/35 to-cyan-300/30 dark:from-sky-600/25 dark:to-cyan-500/20 blur-3xl animate-blob-slow"></div>
+    <div class="absolute top-1/3 -right-28 w-[32rem] h-[32rem] rounded-full bg-gradient-to-bl from-indigo-500/30 to-purple-500/25 dark:from-indigo-600/25 dark:to-purple-700/20 blur-3xl animate-blob-reverse"></div>
+    <div class="absolute -bottom-32 left-1/4 w-[30rem] h-[30rem] rounded-full bg-gradient-to-tr from-emerald-400/25 to-teal-400/20 dark:from-emerald-600/15 dark:to-cyan-600/20 blur-3xl animate-blob-slow" style="animation-delay: -6s;"></div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="app" class="relative z-10 max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col min-h-screen">
+    
+    <!-- Top Floating Glass Header -->
+    <header class="liquid-glass rounded-3xl px-4 sm:px-6 py-3.5 mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl liquid-btn-primary flex items-center justify-center text-white shadow-lg">
+          <i data-lucide="scale" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight bg-gradient-to-r from-sky-600 via-indigo-600 to-purple-600 dark:from-sky-300 dark:via-indigo-300 dark:to-purple-300 bg-clip-text text-transparent">
+              PLĐC MASTER STUDIO
+            </h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-400/30">
+              Liquid Glass
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Ngân hàng ôn thi Pháp luật đại cương (Full PDF)</p>
+        </div>
+      </div>
+
+      <!-- Quick Actions & Stats -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Quick Exam 50 Button -->
+        <button onclick="startExam50()" class="liquid-btn-primary text-white text-xs sm:text-sm font-semibold px-3.5 sm:px-4 py-2.5 rounded-2xl flex items-center gap-2 cursor-pointer">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>Đề 50 câu ngẫu nhiên</span>
+        </button>
+
+        <!-- Search Trigger -->
+        <button onclick="toggleSearchModal()" title="Tìm kiếm câu hỏi" class="liquid-option p-2.5 rounded-2xl text-slate-700 dark:text-slate-200 cursor-pointer">
+          <i data-lucide="search" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+        </button>
+
+        <!-- Stats Trigger -->
+        <button onclick="toggleStatsModal()" title="Thống kê học tập" class="liquid-option p-2.5 rounded-2xl text-slate-700 dark:text-slate-200 cursor-pointer relative">
+          <i data-lucide="bar-chart-3" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+          <span id="mastery-badge" class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-white dark:ring-slate-900"></span>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button onclick="toggleTheme()" title="Đổi giao diện Sáng / Tối" class="liquid-option p-2.5 rounded-2xl text-slate-700 dark:text-slate-200 cursor-pointer">
+          <i id="theme-icon" data-lucide="sun" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Navigation Dock (Sliding Liquid Pill Tabs) -->
+    <nav class="liquid-glass rounded-2xl p-1.5 mb-6 overflow-x-auto no-scrollbar">
+      <div class="flex items-center justify-between sm:justify-start gap-1.5 min-w-max">
+        <button onclick="switchTab('quiz')" id="tab-quiz" class="nav-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all cursor-pointer">
+          <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+          <span>Trắc nghiệm (Chọn tới khi đúng)</span>
+          <span id="count-quiz" class="px-2 py-0.5 text-[11px] rounded-full bg-white/20">142</span>
+        </button>
+
+        <button onclick="switchTab('exam50')" id="tab-exam50" class="nav-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all cursor-pointer">
+          <i data-lucide="timer" class="w-4 h-4"></i>
+          <span>Thi thử 50 câu</span>
+          <span class="px-2 py-0.5 text-[11px] rounded-full bg-amber-400/20 text-amber-500 dark:text-amber-300">HOT</span>
+        </button>
+
+        <button onclick="switchTab('fill')" id="tab-fill" class="nav-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all cursor-pointer">
+          <i data-lucide="pen-tool" class="w-4 h-4"></i>
+          <span>Điền khuyết (12 câu)</span>
+        </button>
+
+        <button onclick="switchTab('cases')" id="tab-cases" class="nav-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all cursor-pointer">
+          <i data-lucide="gavel" class="w-4 h-4"></i>
+          <span>Tình huống & Lỗi (8 câu)</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Main Dynamic Workspace -->
+    <main id="workspace" class="flex-1 flex flex-col">
+      <!-- Content injected dynamically by JS -->
+    </main>
+
+    <!-- Subtle Footer -->
+    <footer class="mt-8 text-center text-xs text-slate-500 dark:text-slate-400 pb-2">
+      Dữ liệu trích xuất đầy đủ từ tài liệu ôn thi PLĐC • Chế độ luyện tập thông minh "Chọn tới khi đúng"
+    </footer>
+  </div>
+
+  <!-- Search Modal -->
+  <div id="search-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-md transition-opacity">
+    <div class="liquid-glass-elevated w-full max-w-2xl rounded-3xl p-5 sm:p-6 max-h-[85vh] flex flex-col animate-pop">
+      <div class="flex items-center justify-between gap-3 pb-4 border-b border-slate-300/30 dark:border-white/10">
+        <div class="flex items-center gap-3 flex-1">
+          <i data-lucide="search" class="w-5 h-5 text-sky-400"></i>
+          <input id="search-input" type="text" oninput="handleSearch(this.value)" placeholder="Nhập từ khóa (VD: quốc hội, năng lực hành vi, di chúc, lỗi vô ý...)" class="w-full bg-transparent outline-none text-sm sm:text-base placeholder:text-slate-400" />
+        </div>
+        <button onclick="toggleSearchModal()" class="p-2 rounded-xl hover:bg-white/10 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="search-results" class="mt-4 overflow-y-auto space-y-2.5 pr-1 flex-1">
+        <p class="text-sm text-slate-400 text-center py-8">Gõ từ khóa để tra cứu nhanh toàn bộ 142 câu trắc nghiệm, 12 câu điền khuyết và 8 tình huống...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Modal -->
+  <div id="stats-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-md">
+    <div class="liquid-glass-elevated w-full max-w-lg rounded-3xl p-6 animate-pop">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-300/30 dark:border-white/10">
+        <h3 class="text-lg font-bold flex items-center gap-2">
+          <i data-lucide="award" class="w-5 h-5 text-amber-400"></i>
+          <span>Tiến độ ôn luyện của bạn</span>
+        </h3>
+        <button onclick="toggleStatsModal()" class="p-2 rounded-xl hover:bg-white/10 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="stats-body" class="py-5 space-y-4"></div>
+      <div class="flex justify-between items-center pt-3 border-t border-slate-300/30 dark:border-white/10">
+        <button onclick="resetAllProgress()" class="text-xs text-rose-400 hover:text-rose-300 font-medium px-3 py-2 rounded-xl hover:bg-rose-500/10 cursor-pointer">
+          Xóa dữ liệu học tập
+        </button>
+        <button onclick="toggleStatsModal()" class="liquid-btn-primary text-white text-sm font-semibold px-5 py-2 rounded-xl cursor-pointer">
+          Tiếp tục ôn thi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Modal (No native alert/confirm) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-md">
+    <div class="liquid-glass-elevated w-full max-w-md rounded-3xl p-6 animate-pop">
+      <h3 id="confirm-title" class="text-lg font-bold mb-2">Xác nhận</h3>
+      <p id="confirm-desc" class="text-sm text-slate-600 dark:text-slate-300 mb-6"></p>
+      <div class="flex justify-end gap-3">
+        <button onclick="closeConfirmModal()" class="liquid-option px-4 py-2 rounded-xl text-sm font-medium cursor-pointer">Hủy</button>
+        <button id="confirm-yes-btn" class="liquid-btn-primary text-white px-5 py-2 rounded-xl text-sm font-semibold cursor-pointer">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DỮ LIỆU ĐẦY ĐỦ & CHUẨN HÓA TỪ FILE PLDC.PDF
+    // =========================================================================
+
+    // PHẦN 1: 12 CÂU ĐIỀN KHUYẾT (TRANG 1)
+    const FILL_BLANKS_DATA = [
+      {
+        id: "fb_1",
+        before: "",
+        answer: "Lỗi",
+        after: " là trạng thái tâm lí phản ánh thái độ tiêu cực của chủ thể thực hiện hành vi trái pháp luật đối với hành vi trái pháp luật của mình cũng như đối với hậu quả của hành vi đó xảy ra.",
+        hint: "Thuật ngữ gồm 3 chữ cái, thuộc mặt chủ quan của vi phạm pháp luật."
+      },
+      {
+        id: "fb_2",
+        before: "",
+        answer: "Năng lực pháp luật",
+        after: " là toàn bộ những quyền và nghĩa vụ pháp lí mà chủ thể pháp luật có thể có được theo quy định của pháp luật.",
+        hint: "Khả năng có quyền và nghĩa vụ (xuất hiện từ khi sinh ra đối với cá nhân)."
+      },
+      {
+        id: "fb_3",
+        before: "",
+        answer: "Văn bản quy phạm pháp luật",
+        after: " do cơ quan nhà nước có thẩm quyền ban hành hoặc phối hợp ban hành theo thẩm quyền, hình thức, trình tự, thủ tục được quy định trong pháp luật.",
+        hint: "Chứa đựng quy tắc xử sự chung, áp dụng nhiều lần."
+      },
+      {
+        id: "fb_4",
+        before: "Nhà nước pháp quyền XHCN Việt Nam là nhà nước mà ở đó quyền lực nhà nước là ",
+        answer: "thống nhất",
+        after: ", có sự phân công, phối hợp, kiểm soát giữa các cơ quan nhà nước trong việc thực hiện các quyền lập pháp, hành pháp, tư pháp.",
+        hint: "Không phân chia (tam quyền phân lập) mà tập trung..."
+      },
+      {
+        id: "fb_5",
+        before: "",
+        answer: "Năng lực hành vi",
+        after: " là những khả năng của chủ thể pháp luật được nhà nước thừa nhận, bằng chính các hành vi của mình tham gia vào các quan hệ pháp luật và thực hiện các quyền chủ thể và nghĩa vụ pháp lí một cách độc lập.",
+        hint: "Phụ thuộc vào độ tuổi và khả năng nhận thức."
+      },
+      {
+        id: "fb_6",
+        before: "Nội dung của quan hệ pháp luật được cấu thành bởi ",
+        answer: "quyền pháp lí và nghĩa vụ pháp lí",
+        after: " của các bên chủ thể mà việc thực hiện được đảm bảo và bảo vệ bằng sự cưỡng chế của nhà nước.",
+        hint: "Hai yếu tố tương ứng của các chủ thể tham gia QHPL."
+      },
+      {
+        id: "fb_7",
+        before: "",
+        answer: "Quy phạm pháp luật",
+        after: " là quy tắc xử sự chung có hiệu lực bắt buộc chung được sử dụng nhiều lần trong cuộc sống, những quy tắc xử sự này chỉ ra quyền và nghĩa vụ của các bên tham gia quan hệ xã hội mà nó điều chỉnh.",
+        hint: "Tế bào của hệ thống pháp luật (gồm giả định, quy định, chế tài)."
+      },
+      {
+        id: "fb_8",
+        before: "",
+        answer: "Văn bản áp dụng pháp luật",
+        after: " có tính cá biệt, một lần đối với các cá nhân, tổ chức cụ thể trong những trường hợp xác định.",
+        hint: "Ví dụ: Bản án của Tòa án, Quyết định xử phạt vi phạm hành chính."
+      },
+      {
+        id: "fb_9",
+        before: "",
+        answer: "Pháp chế XHCN",
+        after: " là phương tiện cần thiết để bảo vệ, củng cố và mở rộng dân chủ, phát huy quyền làm chủ của nhân dân lao động.",
+        hint: "Sự tôn trọng và thực hiện nghiêm chỉnh pháp luật trong toàn xã hội."
+      },
+      {
+        id: "fb_10",
+        before: "Hoạt động ",
+        answer: "tương tự pháp luật",
+        after: " chỉ được tiến hành khi không có quy phạm pháp luật trực tiếp điều chỉnh vụ việc đó và không có cả quy phạm pháp luật điều chỉnh vụ việc tương tự với việc đang xem xét.",
+        hint: "Giải quyết vụ việc dựa trên nguyên tắc chung và lẽ công bằng."
+      },
+      {
+        id: "fb_11",
+        before: "Củng cố và tăng cường pháp chế XHCN chính là củng cố và tăng cường ",
+        answer: "hiệu lực của bộ máy nhà nước",
+        after: " trong hoạt động quản lí xã hội.",
+        hint: "Sức mạnh quản lý của cơ quan công quyền."
+      },
+      {
+        id: "fb_12",
+        before: "Quy phạm pháp luật là quy tắc xử sự chung mang tính ",
+        answer: "bắt buộc chung",
+        after: " do nhà nước XHCN ban hành và bảo đảm thực hiện.",
+        hint: "Áp dụng cho mọi đối tượng rơi vào hoàn cảnh giả định."
+      }
+    ];
+
+    // PHẦN 2: 8 TÌNH HUỐNG PHÂN TÍCH LỖI & TRÁCH NHIỆM PHÁP LÝ (TRANG 2-3)
+    const CASE_STUDIES_DATA = [
+      {
+        id: "case_1",
+        title: "Tình huống 1: Phóng nhanh vượt ẩu gây tai nạn",
+        scenario: "Ông A điều khiển xe phóng nhanh, vượt ẩu trên đường, gây tai nạn giao thông nghiêm trọng làm chết người. Hãy xác định loại Lỗi và Trách nhiệm pháp lý của ông A?",
+        correctFault: "Lỗi vô ý do quá tự tin",
+        faultOptions: [
+          "Lỗi cố ý trực tiếp",
+          "Lỗi cố ý gián tiếp",
+          "Lỗi vô ý do quá tự tin",
+          "Lỗi vô ý do cẩu thả"
+        ],
+        correctLiability: "Trách nhiệm hình sự và dân sự",
+        liabilityOptions: [
+          "Trách nhiệm hành chính",
+          "Trách nhiệm hình sự và dân sự",
+          "Chỉ chịu trách nhiệm dân sự",
+          "Trách nhiệm kỷ luật và hành chính"
+        ],
+        explanation: "Ông A nhận thức được hành vi phóng nhanh vượt ẩu là nguy hiểm, thấy trước hậu quả có thể xảy ra nhưng tin rằng tay lái mình vững nên hậu quả sẽ không xảy ra (vô ý quá tự tin). Hậu quả chết người nên chịu TNHS (tội vi phạm quy định tham gia giao thông) và TNDS (bồi thường thiệt hại cho gia đình nạn nhân)."
+      },
+      {
+        id: "case_2",
+        title: "Tình huống 2: Lái xe sau khi uống rượu say",
+        scenario: "Người lái xe do uống rượu say không làm chủ được tốc độ và nhận thức, gây tai nạn giao thông làm chết người. Theo tài liệu ôn tập PLĐC, người lái xe có lỗi gì?",
+        correctFault: "Lỗi vô ý do cẩu thả",
+        faultOptions: [
+          "Lỗi cố ý trực tiếp",
+          "Lỗi cố ý gián tiếp",
+          "Lỗi vô ý do quá tự tin",
+          "Lỗi vô ý do cẩu thả"
+        ],
+        correctLiability: "Trách nhiệm hình sự và dân sự",
+        liabilityOptions: [
+          "Trách nhiệm hành chính",
+          "Trách nhiệm hình sự và dân sự",
+          "Trách nhiệm kỷ luật",
+          "Không phải chịu trách nhiệm vì say rượu"
+        ],
+        explanation: "Theo đáp án tài liệu: Người lái xe đã không thấy trước hậu quả nguy hiểm cho xã hội mà hành vi của mình có thể gây ra, mặc dù phải thấy trước và có thể thấy trước hậu quả đó (Lỗi vô ý do cẩu thả). Lưu ý: Người say rượu vẫn phải chịu TNHS bình thường."
+      },
+      {
+        id: "case_3",
+        title: "Tình huống 3: Giăng dây điện 220V bảo vệ vườn cây",
+        scenario: "Ông M trồng cây ăn trái, để bảo vệ cây khỏi bị trộm ông đã giăng dây điện trần và cắm trực tiếp nguồn điện 220V quanh vườn. Anh B đi ngang vướng vào dây điện bị giật chết. Xác định lỗi và trách nhiệm của ông M?",
+        correctFault: "Lỗi cố ý gián tiếp",
+        faultOptions: [
+          "Lỗi cố ý trực tiếp",
+          "Lỗi cố ý gián tiếp",
+          "Lỗi vô ý do quá tự tin",
+          "Lỗi vô ý do cẩu thả"
+        ],
+        correctLiability: "Trách nhiệm hình sự và dân sự",
+        liabilityOptions: [
+          "Trách nhiệm hành chính và dân sự",
+          "Trách nhiệm hình sự và dân sự",
+          "Chỉ chịu trách nhiệm hình sự",
+          "Không có lỗi vì bảo vệ tài sản"
+        ],
+        explanation: "Ông M nhận thức rõ điện 220V có thể giết chết người, thấy trước hậu quả chết người có thể xảy ra; tuy không mong muốn nhưng có ý thức để mặc cho hậu quả xảy ra → Lỗi cố ý gián tiếp. Chịu TNHS (tội giết người) và TNDS (bồi thường)."
+      },
+      {
+        id: "case_4",
+        title: "Tình huống 4: Thợ sửa phanh xe gian dối",
+        scenario: "Người thợ sửa xe cố tình sửa thắng (phanh) xe cho khách hàng một cách không an toàn (gian dối) nhằm mục đích khách hàng sớm quay lại sửa để lấy thêm tiền. Khi đi đường, khách hàng tử vong do mất thắng. Người thợ chịu lỗi và trách nhiệm gì?",
+        correctFault: "Lỗi cố ý gián tiếp",
+        faultOptions: [
+          "Lỗi cố ý trực tiếp",
+          "Lỗi cố ý gián tiếp",
+          "Lỗi vô ý do quá tự tin",
+          "Lỗi vô ý do cẩu thả"
+        ],
+        correctLiability: "Trách nhiệm hình sự và dân sự",
+        liabilityOptions: [
+          "Trách nhiệm hành chính và kỷ luật",
+          "Trách nhiệm dân sự",
+          "Trách nhiệm hình sự và dân sự",
+          "Trách nhiệm hành chính"
+        ],
+        explanation: "Người thợ biết rõ việc sửa phanh gian dối là nguy hiểm đến tính mạng khách hàng, thấy trước tai nạn chết người có thể xảy ra nhưng vì hám lợi nên bỏ mặc cho hậu quả xảy ra → Lỗi cố ý gián tiếp. Chịu TNHS và TNDS."
+      },
+      {
+        id: "case_5",
+        title: "Tình huống 5: Bác sĩ để quên dao mổ trong bụng bệnh nhân",
+        scenario: "Trong ca phẫu thuật, Bác sĩ A sơ suất để quên dao mổ trong người bệnh nhân dẫn đến nhiễm trùng và bệnh nhân tử vong. Bác sĩ A mắc lỗi gì?",
+        correctFault: "Lỗi vô ý do cẩu thả",
+        faultOptions: [
+          "Lỗi cố ý trực tiếp",
+          "Lỗi cố ý gián tiếp",
+          "Lỗi vô ý do quá tự tin",
+          "Lỗi vô ý do cẩu thả"
+        ],
+        correctLiability: "Trách nhiệm hình sự, dân sự và kỷ luật",
+        liabilityOptions: [
+          "Chỉ trách nhiệm kỷ luật",
+          "Trách nhiệm hành chính",
+          "Trách nhiệm hình sự, dân sự và kỷ luật",
+          "Không có lỗi do tai biến y khoa"
+        ],
+        explanation: "Với chuyên môn y khoa, bác sĩ A buộc phải thấy trước và có thể thấy trước hậu quả nếu để quên dụng cụ phẫu thuật, nhưng do cẩu thả đã không thấy trước → Lỗi vô ý do cẩu thả."
+      },
+      {
+        id: "case_6",
+        title: "Tình huống 6: Mất xe trước quán ăn không phát thẻ",
+        scenario: "Một thực khách đến quán ăn dựng xe trước cửa quán, chủ quan không lấy thẻ giữ xe nhưng trông cậy vào chủ quán. Xe bị trộm lấy cắp và chủ quán thoái thác trách nhiệm. Theo phần tình huống trang 2-3, chủ quán có lỗi gì?",
+        correctFault: "Lỗi vô ý do cẩu thả",
+        faultOptions: [
+          "Lỗi cố ý trực tiếp",
+          "Lỗi cố ý gián tiếp",
+          "Lỗi vô ý do quá tự tin",
+          "Lỗi vô ý do cẩu thả"
+        ],
+        correctLiability: "Trách nhiệm dân sự (bồi thường)",
+        liabilityOptions: [
+          "Trách nhiệm hình sự",
+          "Trách nhiệm dân sự (bồi thường)",
+          "Trách nhiệm hành chính",
+          "Trách nhiệm kỷ luật"
+        ],
+        explanation: "Theo đáp án phần tình huống trang 2-3 của tài liệu: Chủ quán có lỗi vô ý do cẩu thả trong việc trông coi tài sản của khách và phát sinh trách nhiệm bồi thường dân sự."
+      },
+      {
+        id: "case_7",
+        title: "Tình huống 7: Vận chuyển gia cầm bị dịch bệnh",
+        scenario: "Ông A vận chuyển trái phép số lượng gia cầm bị bệnh, bị cơ quan có thẩm quyền phát hiện và buộc phải tiêu hủy toàn bộ số gia cầm bị bệnh này. Đây là biện pháp chế tài gì?",
+        correctFault: "Lỗi cố ý (vi phạm quy định phòng dịch)",
+        faultOptions: [
+          "Không có lỗi",
+          "Lỗi cố ý (vi phạm quy định phòng dịch)",
+          "Lỗi vô ý do quá tự tin",
+          "Sự kiện bất khả kháng"
+        ],
+        correctLiability: "Biện pháp chế tài hành chính",
+        liabilityOptions: [
+          "Biện pháp chế tài hình sự",
+          "Biện pháp chế tài dân sự",
+          "Biện pháp chế tài hành chính",
+          "Biện pháp chế tài kỷ luật"
+        ],
+        explanation: "Buộc tiêu hủy hàng hóa, vật phẩm gây hại cho sức khỏe con người, vật nuôi, cây trồng là biện pháp khắc phục hậu quả thuộc chế tài hành chính."
+      },
+      {
+        id: "case_8",
+        title: "Tình huống 8: Tiêm kháng sinh bỏ qua quy trình thử phản ứng",
+        scenario: "Bác sĩ tiêm kháng sinh cho bệnh nhân nhưng bỏ qua quy trình bắt buộc là kiểm tra thử phản ứng thuốc (test phản vệ), dẫn đến bệnh nhân bị sốc phản vệ, co giật và tử vong. Bác sĩ chịu lỗi và trách nhiệm gì?",
+        correctFault: "Lỗi vô ý do cẩu thả",
+        faultOptions: [
+          "Lỗi cố ý trực tiếp",
+          "Lỗi cố ý gián tiếp",
+          "Lỗi vô ý do quá tự tin",
+          "Lỗi vô ý do cẩu thả"
+        ],
+        correctLiability: "Chịu trách nhiệm hình sự và kỷ luật",
+        liabilityOptions: [
+          "Chỉ chịu trách nhiệm hành chính",
+          "Chịu trách nhiệm hình sự và kỷ luật",
+          "Chỉ chịu trách nhiệm dân sự",
+          "Không phải chịu trách nhiệm"
+        ],
+        explanation: "Bác sĩ do cẩu thả đã bỏ qua quy trình chuyên môn nên không thấy trước hậu quả sốc phản vệ chết người mặc dù phải thấy trước và có thể thấy trước → Lỗi vô ý do cẩu thả, chịu trách nhiệm hình sự (vô ý làm chết người do vi phạm quy tắc nghề nghiệp) và kỷ luật."
+      }
+    ];
+
+    // PHẦN 3: TOÀN BỘ NGÂN HÀNG TRẮC NGHIỆM TỪ 3 PHẦN TRONG FILE PLDC.PDF
+    // Bộ 1: Phần trắc nghiệm đề thi các năm trước (30 câu)
+    // Bộ 2: TN Bổ sung (44 câu)
+    // Bộ 3: Bộ đề tổng hợp 72 câu (68 câu hoàn chỉnh)
+    const QUIZ_BANK = [
+      // --- BỘ 1: TRẮC NGHIỆM ĐỀ THI CÁC NĂM TRƯỚC (Trang 3 - 8) ---
+      {
+        id: "b1_1",
+        part: "Bộ 1: Đề thi các năm trước",
+        q: "Nội dung của văn bản áp dụng pháp luật nêu ra:",
+        options: [
+          "Các quy tắc xử sự chung và được áp dụng đối với mọi chủ thể",
+          "Quy tắc xử sự cụ thể và được áp dụng nhiều lần đối với mọi chủ thể",
+          "Xác định quyền và nghĩa vụ pháp lí cụ thể đối với chủ thể đã được xác định",
+          "Cả a, b, c đều đúng"
+        ],
+        correct: 2,
+        exp: "Văn bản áp dụng pháp luật mang tính cá biệt, áp dụng một lần cho chủ thể cụ thể, xác định quyền và nghĩa vụ pháp lí cụ thể đối với chủ thể đó."
+      },
+      {
+        id: "b1_2",
+        part: "Bộ 1: Đề thi các năm trước",
+        q: "Quyết định là văn bản quy phạm pháp luật thuộc thẩm quyền ban hành của:",
+        options: [
+          "Thủ tướng Chính phủ",
+          "Tổng kiểm toán nhà nước",
+          "Ủy ban nhân dân (UBND)",
+          "Tất cả đều đúng"
+        ],
+        correct: 3,
+        exp: "Theo Luật Ban hành VBQPPL: Thủ tướng Chính phủ, Tổng Kiểm toán nhà nước và UBND các cấp đều có thẩm quyền ban hành VBQPPL dưới hình thức Quyết định."
+      },
+      {
+        id: "b1_3",
+        part: "Bộ 1: Đề thi các năm trước",
+        q: "Để phân biệt ngành luật với đạo luật, nhận định nào sau đây là đúng?",
+        options: [
+          "Ngành luật phải có đối tượng điều chỉnh và phương pháp điều chỉnh",
+          "Đạo luật phải có đối tượng điều chỉnh và phương pháp điều chỉnh",
+          "A và b đều đúng",
+          "A và b đều sai"
+        ],
+        correct: 0,
+        exp: "Ngành luật là đơn vị cấu trúc của hệ thống pháp luật, được phân định dựa trên đối tượng điều chỉnh và phương pháp điều chỉnh đặc thù; còn đạo luật là một văn bản quy phạm pháp luật do Quốc hội ban hành."
+      },
+      {
+        id: "b1_4",
+        part: "Bộ 1: Đề thi các năm trước",
+        q: "“Việc kết hôn phải được đăng kí tại cơ quan Nhà nước có thẩm quyền, mọi hình thức kết hôn khác đều không có giá trị pháp lí”. Nội dung trên là bộ phận nào của QPPL?",
+        options: [
+          "Giả định",
+          "Quy định",
+          "Giả định và quy định",
+          "Quy định và chế tài"
+        ],
+        correct: 2,
+        exp: "Giả định: 'Việc kết hôn' (hoàn cảnh, điều kiện); Quy định: 'phải được đăng kí tại cơ quan Nhà nước có thẩm quyền, mọi hình thức kết hôn khác đều không có giá trị pháp lí' (cách thức xử sự bắt buộc)."
+      },
+      {
+        id: "b1_5",
+        part: "Bộ 1: Đề thi các năm trước",
+        q: "Trong yêu cầu cơ bản của pháp chế XHCN, để đảm bảo nguyên tắc thống nhất trong việc xây dựng VBQPPL, thực hiện PL, áp dụng PL trong phạm vi cả nước cần phải:",
+        options: [
+          "Tôn trọng tính tối cao và địa vị tối cao của Hiến pháp và pháp luật",
+          "Đảm bảo tính thống nhất của pháp chế trong phạm vi cả nước",
+          "A, b đều đúng",
+          "A, b đều sai"
+        ],
+        correct: 2,
+        exp: "Cả hai yêu cầu tôn trọng tính tối cao của Hiến pháp/luật và đảm bảo tính thống nhất của pháp chế trên toàn quốc đều là nguyên tắc cốt lõi."
+      },
+      {
+        id: "b1_6",
+        part: "Bộ 1: Đề thi các năm trước",
+        q: "Yếu tố nào sau đây thuộc mặt khách quan của vi phạm pháp luật?",
+        options: [
+          "Lỗi cố ý trực tiếp",
+          "Hậu quả gây thiệt hại",
+          "Mục đích vi phạm",
+          "Động cơ, thủ đoạn vi phạm"
+        ],
+        correct: 1,
+        exp: "Mặt khách quan gồm: hành vi trái pháp luật, hậu quả thiệt hại cho xã hội, mối quan hệ nhân quả, thời gian, địa điểm, công cụ. Lỗi, động cơ, mục đích thuộc mặt chủ quan."
+      },
+      {
+        id: "b1_7",
+        part: "Bộ 1: Đề thi các năm trước",
+        q: "Một trong những đảm bảo đối với pháp chế XHCN có ý nghĩa là cơ sở của tất cả những bảo đảm khác đối với pháp chế, đó là:",
+        options: [
+          "Chính trị",
+          "Kinh tế",
+          "Pháp lí",
+          "Tư tưởng"
+        ],
+        correct: 1,
+        exp: "Bảo đảm về kinh tế là cơ sở vật chất nền tảng quyết định và làm cơ sở cho tất cả các bảo đảm khác đối với pháp chế XHCN."
+      },
+      {
+        id: "b1_8",
+        part: "Bộ 1: Đề thi các năm trước",
+        q: "Quy phạm pháp luật xác định rõ trách nhiệm pháp lí của các chủ thể:",
+        options: [
+          "Vi phạm nghĩa vụ pháp lí",
+          "Ngăn cản sự thực hiện quyền của chủ thể khác",
+          "A, b đều đúng",
+          "A, b đều sai"
+        ],
+        correct: 2,
+        exp: "Chủ thể vi phạm nghĩa vụ pháp lí hoặc cản trở trái pháp luật việc thực hiện quyền của chủ thể khác đều phải chịu trách nhiệm pháp lí."
+      },
+      {
+        id: "b1_9",
+        part: "Bộ 1: Đề thi các năm trước",
+        q: "Thời điểm xuất hiện năng lực pháp luật của cá nhân được nhà nước công nhận:",
+        options: [
+          "6 tuổi",
+          "16 tuổi",
+          "18 tuổi",
+          "a, b, c đều sai"
+        ],
+        correct: 3,
+        exp: "Năng lực pháp luật của cá nhân có từ khi người đó sinh ra và chấm dứt khi người đó chết. Do đó 6, 16, 18 tuổi đều sai."
+      },
+      {
+        id: "b1_10",
+        part: "Bộ 1: Đề thi các năm trước",
+        q: "Khẳng định nào sau đây là đúng:",
+        options: [
+          "Hành vi vi phạm pháp luật không phải là hành vi thực hiện pháp luật",
+          "Hành vi vi phạm pháp luật là hành vi thực hiện pháp luật",
+          "a, b đều đúng",
+          "a, b đều sai"
+        ],
+        correct: 0,
+        exp: "Thực hiện pháp luật là hành vi hợp pháp; còn vi phạm pháp luật là hành vi trái pháp luật nên không phải là hành vi thực hiện pháp luật."
+      },
+      {
+        id: "b1_11",
+        part: "Bộ 1: Đề thi các năm trước",
+        q: "Chủ thể pháp luật luôn quan tâm đến việc thực hiện nghĩa vụ pháp lí của mình bằng hành động tích cực tự giác, đây là hình thức thực hiện pháp luật nào:",
+        options: [
+          "Tuân thủ pháp luật",
+          "Sử dụng pháp luật",
+          "Thi hành pháp luật",
+          "Áp dụng pháp luật"
+        ],
+        correct: 2,
+        exp: "Thi hành pháp luật là hình thức chủ thể thực hiện nghĩa vụ pháp lí của mình bằng hành động tích cực."
+      },
+      {
+        id: "b1_12",
+        part: "Bộ 1: Đề thi các năm trước",
+        q: "Chủ thể có quyền tự do ý chí lựa chọn một trong các cách xử sự phù hợp với ý chí của mình là:",
+        options: [
+          "Năng lực pháp luật",
+          "Năng lực hành vi",
+          "Năng lực trách nhiệm pháp lí",
+          "A, b, c đều đúng"
+        ],
+        correct: 1,
+        exp: "Năng lực hành vi thể hiện khả năng nhận thức, làm chủ và tự do ý chí lựa chọn cách thức xử sự bằng chính hành vi của mình."
+      },
+      {
+        id: "b1_13",
+        part: "Bộ 1: Đề thi các năm trước",
+        q: "Hệ thống cấu trúc của pháp luật bao gồm:",
+        options: [
+          "Quy phạm pháp luật, phương pháp điều chỉnh, ngành luật",
+          "Chế định, ngành luật, phương pháp điều chỉnh",
+          "Quy phạm pháp luật, chế định luật, ngành luật",
+          "Đối tượng điều chỉnh, phương pháp điều chỉnh, văn bản QPPL"
+        ],
+        correct: 2,
+        exp: "Hệ thống cấu trúc bên trong của pháp luật gồm 3 cấp độ từ nhỏ đến lớn: Quy phạm pháp luật → Chế định pháp luật → Ngành luật."
+      },
+      {
+        id: "b1_14",
+        part: "Bộ 1: Đề thi các năm trước",
+        q: "Lợi ích vật chất hoặc tinh thần của chủ thể trong QHPL mà họ mong muốn đạt được khi tham gia:",
+        options: [
+          "Đối tượng của QHPL",
+          "Khách thể của QHPL",
+          "Mục đích của QHPL",
+          "Nội dung của QHPL"
+        ],
+        correct: 1,
+        exp: "Khách thể của quan hệ pháp luật là những lợi ích vật chất, tinh thần hoặc các giá trị xã hội khác mà các chủ thể mong muốn đạt được khi tham gia QHPL."
+      },
+      {
+        id: "b1_15",
+        part: "Bộ 1: Đề thi các năm trước",
+        q: "Nội dung của trách nhiệm pháp lí thể hiện:",
+        options: [
+          "Quyền và nghĩa vụ của chủ thể khi tham gia",
+          "Việc chủ thể vi phạm pháp luật phải gánh chịu hậu quả bất lợi",
+          "Thời hiệu truy cứu trách nhiệm pháp luật",
+          "Căn cứ truy cứu trách nhiệm pháp lí"
+        ],
+        correct: 1,
+        exp: "Trách nhiệm pháp lí là hậu quả bất lợi (biện pháp cưỡng chế nhà nước) mà chủ thể vi phạm pháp luật buộc phải gánh chịu."
+      },
+      {
+        id: "b1_16",
+        part: "Bộ 1: Đề thi các năm trước",
+        q: "Để phân biệt ngành luật này với ngành luật kia ta căn cứ vào đâu?",
+        options: [
+          "Đối tượng điều chỉnh và phương pháp điều chỉnh",
+          "Đối tượng điều chỉnh",
+          "Phương pháp điều chỉnh",
+          "Nội dung điều chỉnh"
+        ],
+        correct: 0,
+        exp: "Hai tiêu chuẩn cơ bản để phân định các ngành luật trong hệ thống pháp luật là Đối tượng điều chỉnh và Phương pháp điều chỉnh."
+      },
+      {
+        id: "b1_17",
+        part: "Bộ 1: Đề thi các năm trước",
+        q: "Luật hình sự điều chỉnh quan hệ giữa:",
+        options: [
+          "Cá nhân với nhà nước",
+          "Nhà nước với người phạm tội",
+          "Giữa các cơ quan nhà nước",
+          "A, b, c đều đúng"
+        ],
+        correct: 1,
+        exp: "Luật hình sự điều chỉnh quan hệ xã hội phát sinh giữa Nhà nước và người phạm tội (hoặc pháp nhân thương mại phạm tội) khi người này thực hiện hành vi phạm tội."
+      },
+      {
+        id: "b1_18",
+        part: "Bộ 1: Đề thi các năm trước",
+        q: "Khả năng nhận thức và khả năng điều khiển hành vi của mình của chủ thể tại thời điểm thực hiện hành vi là:",
+        options: [
+          "Năng lực pháp luật",
+          "Năng lực trách nhiệm pháp lí",
+          "Năng lực hành chính",
+          "A, b, c đều đúng"
+        ],
+        correct: 1,
+        exp: "Năng lực trách nhiệm pháp lí là khả năng của người đạt độ tuổi nhất định và có khả năng nhận thức, điều khiển hành vi tại thời điểm thực hiện hành vi trái pháp luật."
+      },
+      {
+        id: "b1_19",
+        part: "Bộ 1: Đề thi các năm trước",
+        q: "Năng lực hành vi xuất hiện ở cá nhân được nhà nước công nhận khi:",
+        options: [
+          "Có khả năng nhận thức",
+          "Khi mới sinh ra",
+          "Đạt độ tuổi nhất định",
+          "A và c đều đúng"
+        ],
+        correct: 3,
+        exp: "Năng lực hành vi của cá nhân chỉ xuất hiện khi cá nhân đạt đến độ tuổi nhất định do pháp luật quy định và có khả năng nhận thức, làm chủ hành vi."
+      },
+      {
+        id: "b1_20",
+        part: "Bộ 1: Đề thi các năm trước",
+        q: "Một trong những biểu hiện của lỗi vô ý do quá tự tin là:",
+        options: [
+          "Tin tưởng hậu quả không xảy ra hoặc có thể ngăn ngừa được",
+          "Mong muốn cho hậu quả xảy ra",
+          "Để mặc cho hậu quả xảy ra",
+          "Không thấy trước hậu quả xảy ra"
+        ],
+        correct: 0,
+        exp: "Người phạm lỗi vô ý quá tự tin thấy trước hành vi có thể gây hậu quả nguy hiểm nhưng tin rằng hậu quả đó sẽ không xảy ra hoặc có thể ngăn ngừa được."
+      },
+      {
+        id: "b1_21",
+        part: "Bộ 1: Đề thi các năm trước",
+        q: "Bộ luật hình sự Việt Nam quy định hành vi nào thuộc nhóm tội phạm tham nhũng?",
+        options: [
+          "Nhận hối lộ",
+          "Môi giới hối lộ",
+          "Đưa hối lộ",
+          "Tất cả đều đúng (theo đáp án đề cương: d, lưu ý trong BLHS 2015 chỉ Nhận hối lộ thuộc nhóm tham nhũng)"
+        ],
+        correct: 3,
+        exp: "Theo đáp án đề cương tài liệu chọn D (tất cả các hành vi liên quan đến hối lộ đều bị xử lý nghiêm trong BLHS)."
+      },
+      {
+        id: "b1_22",
+        part: "Bộ 1: Đề thi các năm trước",
+        q: "Sự biến pháp lí là sự kiện pháp lí:",
+        options: [
+          "Được pháp luật quy định",
+          "Không phụ thuộc vào ý chí của con người",
+          "Phụ thuộc vào ý chí của con người",
+          "A và b đều đúng"
+        ],
+        correct: 3,
+        exp: "Sự biến pháp lí là những hiện tượng tự nhiên hoặc sự kiện xảy ra không phụ thuộc vào ý chí con người nhưng được pháp luật gắn với việc làm phát sinh, thay đổi, chấm dứt QHPL."
+      },
+      {
+        id: "b1_23",
+        part: "Bộ 1: Đề thi các năm trước",
+        q: "Phương pháp điều chỉnh của luật lao động là:",
+        options: [
+          "Quyền uy, mệnh lệnh",
+          "Quyền uy, thỏa thuận",
+          "Thỏa thuận, mệnh lệnh",
+          "Tất cả đều đúng"
+        ],
+        correct: 2,
+        exp: "Luật lao động sử dụng kết hợp phương pháp thỏa thuận (khi giao kết HĐLĐ) và phương pháp mệnh lệnh (quản lý, điều hành, kỷ luật lao động)."
+      },
+      {
+        id: "b1_24",
+        part: "Bộ 1: Đề thi các năm trước",
+        q: "Trong quan hệ mua bán nhà giữa ông A và ông B thì khách thể của quan hệ này là:",
+        options: [
+          "Căn nhà và số tiền",
+          "Quyền sở hữu căn nhà",
+          "Số tiền bán căn nhà",
+          "Tất cả đều đúng"
+        ],
+        correct: 0,
+        exp: "Căn nhà và số tiền là những lợi ích vật chất mà hai bên hướng tới khi xác lập quan hệ mua bán."
+      },
+      {
+        id: "b1_25",
+        part: "Bộ 1: Đề thi các năm trước",
+        q: "Đặc điểm của hành vi tham nhũng:",
+        options: [
+          "Hành vi của những người có chức vụ quyền hạn",
+          "Người có chức vụ quyền hạn lợi dụng chức vụ, quyền hạn đó để trục lợi",
+          "A, b đều đúng",
+          "A, b đều sai"
+        ],
+        correct: 2,
+        exp: "Tham nhũng là hành vi của người có chức vụ, quyền hạn đã lợi dụng chức vụ, quyền hạn đó vì vụ lợi."
+      },
+      {
+        id: "b1_26",
+        part: "Bộ 1: Đề thi các năm trước",
+        q: "Điều kiện làm phát sinh, thay đổi hay chấm dứt một mối quan hệ pháp luật:",
+        options: [
+          "Khi có quy phạm pháp luật điều chỉnh",
+          "Xuất hiện chủ thể pháp luật trong quan hệ cụ thể",
+          "Khi xảy ra sự kiện pháp lí có liên quan",
+          "Tất cả đều đúng"
+        ],
+        correct: 3,
+        exp: "Một QHPL phát sinh, thay đổi hoặc chấm dứt cần đủ 3 điều kiện: Quy phạm pháp luật, Chủ thể có năng lực chủ thể và Sự kiện pháp lí."
+      },
+      {
+        id: "b1_27",
+        part: "Bộ 1: Đề thi các năm trước",
+        q: "Quy phạm pháp luật là quy tắc xử sự do nhà nước quy định để áp dụng trong:",
+        options: [
+          "Một hoàn cảnh cụ thể duy nhất",
+          "Nhiều hoàn cảnh cụ thể (áp dụng nhiều lần)",
+          "Chỉ áp dụng cho cơ quan nhà nước",
+          "Chỉ áp dụng cho công dân"
+        ],
+        correct: 1,
+        exp: "Quy phạm pháp luật được áp dụng nhiều lần trong đời sống mỗi khi xuất hiện hoàn cảnh, điều kiện mà giả định đã nêu."
+      },
+      {
+        id: "b1_28",
+        part: "Bộ 1: Đề thi các năm trước",
+        q: "Văn bản nào dưới đây không phải là văn bản quy phạm pháp luật?",
+        options: [
+          "Quyết định của Tổng kiểm toán nhà nước",
+          "Quyết định của Bộ trưởng",
+          "Nghị quyết của Hội đồng thẩm phán Tòa án nhân dân tối cao",
+          "Nghị quyết của Hội đồng nhân dân"
+        ],
+        correct: 1,
+        exp: "Bộ trưởng chỉ ban hành Thông tư (VBQPPL), không ban hành Quyết định dưới dạng VBQPPL (Quyết định của Bộ trưởng là văn bản áp dụng/hành chính cá biệt)."
+      },
+      {
+        id: "b1_29",
+        part: "Bộ 1: Đề thi các năm trước",
+        q: "Nhà nước giành quyền tác động vào QHPL bằng sự cưỡng chế trong những trường hợp sau:",
+        options: [
+          "Nhà nước thấy không cần thiết cho tiếp tục duy trì quan hệ ấy nữa",
+          "Khi có hành vi vi phạm pháp luật",
+          "Một bên trốn tránh trách nhiệm về những hậu quả đã gây ra cho đối tác",
+          "Tất cả đều đúng"
+        ],
+        correct: 3,
+        exp: "Nhà nước bảo đảm thực hiện QHPL bằng sức mạnh cưỡng chế khi có vi phạm, trốn tránh nghĩa vụ hoặc cần chấm dứt quan hệ trái pháp luật."
+      },
+      {
+        id: "b1_30",
+        part: "Bộ 1: Đề thi các năm trước",
+        q: "Năng lực hành vi của pháp nhân được thực hiện bởi:",
+        options: [
+          "Các thành viên tham gia thành lập pháp nhân",
+          "Đại diện theo pháp luật của pháp nhân",
+          "Đại diện theo ủy quyền của pháp nhân",
+          "Cả b, c đều đúng"
+        ],
+        correct: 3,
+        exp: "Pháp nhân là tổ chức nên thực hiện năng lực hành vi thông qua người đại diện theo pháp luật hoặc người đại diện theo ủy quyền."
+      },
+
+      // --- BỘ 2: TRẮC NGHIỆM BỔ SUNG (Trang 8 - 14) ---
+      {
+        id: "b2_1",
+        part: "Bộ 2: TN Bổ sung",
+        q: "Người nhận cầm cố tài sản có quyền gì đối với tài sản cầm cố?",
+        options: [
+          "Quyền sở hữu",
+          "Quyền chiếm hữu",
+          "Quyền sử dụng",
+          "Quyền định đoạt"
+        ],
+        correct: 1,
+        exp: "Người nhận cầm cố được bên cầm cố giao giữ tài sản nên có quyền chiếm hữu tài sản đó để bảo đảm thực hiện nghĩa vụ (không có quyền sử dụng, định đoạt nếu không có thỏa thuận)."
+      },
+      {
+        id: "b2_2",
+        part: "Bộ 2: TN Bổ sung",
+        q: "Khi tổng hợp nhiều bản án có hình phạt tù có thời hạn thì mức hình phạt chung cao nhất là:",
+        options: [
+          "20 năm",
+          "30 năm",
+          "35 năm",
+          "50 năm"
+        ],
+        correct: 1,
+        exp: "Theo Bộ luật Hình sự, khi tổng hợp hình phạt của nhiều bản án đối với hình phạt tù có thời hạn, mức hình phạt chung không được vượt quá 30 năm."
+      },
+      {
+        id: "b2_3",
+        part: "Bộ 2: TN Bổ sung",
+        q: "Yếu tố nào sau đây KHÔNG thể hiện nội dung mối quan hệ nhân quả giữa hành vi trái pháp luật và sự thiệt hại của xã hội?",
+        options: [
+          "Hành vi trái pháp luật là nguyên nhân trực tiếp",
+          "Sự thiệt hại của xã hội là kết quả tất yếu",
+          "Hậu quả của vi phạm pháp luật phù hợp với mục đích của chủ thể",
+          "Hành vi xảy ra trước sự thiệt hại về mặt thời gian"
+        ],
+        correct: 2,
+        exp: "Mối quan hệ nhân quả là yếu tố khách quan (hành vi có trước, là nguyên nhân trực tiếp tất yếu gây hậu quả), không phụ thuộc vào việc có phù hợp với mục đích chủ quan hay không."
+      },
+      {
+        id: "b2_4",
+        part: "Bộ 2: TN Bổ sung",
+        q: "Khi người chết thuộc thế hệ thứ 2 thì người thuộc hàng thừa kế thứ nhất là:",
+        options: [
+          "Vợ, chồng",
+          "Con đẻ, con nuôi",
+          "Bố mẹ đẻ, bố mẹ nuôi",
+          "Tất cả đều đúng (vợ, chồng, cha đẻ, mẹ đẻ, cha nuôi, mẹ nuôi, con đẻ, con nuôi)"
+        ],
+        correct: 3,
+        exp: "Hàng thừa kế thứ nhất gồm: vợ, chồng, cha đẻ, mẹ đẻ, cha nuôi, mẹ nuôi, con đẻ, con nuôi của người chết."
+      },
+      {
+        id: "b2_5",
+        part: "Bộ 2: TN Bổ sung",
+        q: "Hợp đồng lao động không xác định thời hạn là hợp đồng:",
+        options: [
+          "Hai bên không xác định thời hạn, thời điểm chấm dứt hiệu lực của hợp đồng",
+          "Có thời gian từ 12 tháng đến 36 tháng",
+          "Có thời hạn trên 36 tháng",
+          "Tất cả đều đúng"
+        ],
+        correct: 0,
+        exp: "Hợp đồng lao động không xác định thời hạn là hợp đồng mà trong đó hai bên không xác định thời hạn, thời điểm chấm dứt hiệu lực của hợp đồng."
+      },
+      {
+        id: "b2_6",
+        part: "Bộ 2: TN Bổ sung",
+        q: "Giao dịch dân sự bị vô hiệu khi:",
+        options: [
+          "Vi phạm điều cấm của luật, trái đạo đức xã hội",
+          "Một bên đơn phương chấm dứt hợp đồng",
+          "Không tuân thủ quy định về hình thức (trong trường hợp luật quy định hình thức là điều kiện có hiệu lực)",
+          "Cả a và c (theo đáp án đề cương: d)"
+        ],
+        correct: 3,
+        exp: "Theo đáp án đề cương là D; giao dịch dân sự vô hiệu khi vi phạm điều cấm của luật, trái đạo đức xã hội hoặc vi phạm điều kiện về hình thức bắt buộc."
+      },
+      {
+        id: "b2_7",
+        part: "Bộ 2: TN Bổ sung",
+        q: "Nội dung của trách nhiệm pháp lý thể hiện ở:",
+        options: [
+          "Quyền và nghĩa vụ của các chủ thể tham gia",
+          "Thời hiệu truy cứu trách nhiệm pháp lý",
+          "Căn cứ truy cứu trách nhiệm pháp lý",
+          "Việc chủ thể vi phạm pháp luật có nghĩa vụ gánh chịu hậu quả bất lợi"
+        ],
+        correct: 3,
+        exp: "Trách nhiệm pháp lý là nghĩa vụ đặc biệt mà chủ thể vi phạm pháp luật phải gánh chịu những hậu quả bất lợi do nhà nước áp dụng."
+      },
+      {
+        id: "b2_8",
+        part: "Bộ 2: TN Bổ sung",
+        q: "Thời hạn chuẩn bị xét xử sơ thẩm đối với tội phạm rất nghiêm trọng là:",
+        options: [
+          "60 ngày",
+          "45 ngày",
+          "2 tháng",
+          "3 tháng"
+        ],
+        correct: 2,
+        exp: "Theo BLTTHS: Thời hạn chuẩn bị xét xử là 30 ngày với tội ít nghiêm trọng, 45 ngày với tội nghiêm trọng, 2 tháng với tội rất nghiêm trọng và 3 tháng với tội đặc biệt nghiêm trọng."
+      },
+      {
+        id: "b2_9",
+        part: "Bộ 2: TN Bổ sung",
+        q: "Đối tượng không thuộc trường hợp có thể áp dụng tạm giữ là người bị bắt khi:",
+        options: [
+          "Người phạm tội tự thú, đầu thú",
+          "Trường hợp khẩn cấp",
+          "Phạm tội quả tang",
+          "Phạm tội đặc biệt nghiêm trọng (chưa có căn cứ bắt khẩn cấp/quả tang/truy nã)"
+        ],
+        correct: 3,
+        exp: "Tạm giữ áp dụng đối với người bị giữ trong trường hợp khẩn cấp, người bị bắt trong trường hợp phạm tội quả tang, người phạm tội tự thú, đầu thú hoặc người bị bắt theo quyết định truy nã."
+      },
+      {
+        id: "b2_10",
+        part: "Bộ 2: TN Bổ sung",
+        q: "Trong thời hạn 15 đến 30 ngày phải mở phiên tòa xét xử được tính từ:",
+        options: [
+          "Ngày thẩm phán nhận được hồ sơ vụ án",
+          "Ngày Viện kiểm sát chuyển hồ sơ sang tòa án",
+          "Ngày có quyết định đưa vụ án ra xét xử",
+          "Ngày có quyết định truy tố"
+        ],
+        correct: 2,
+        exp: "Trong thời hạn 15 ngày kể từ ngày có quyết định đưa vụ án ra xét xử, Tòa án phải mở phiên tòa; trường hợp vì lý do bất khả kháng có thể kéo dài nhưng không quá 30 ngày."
+      },
+      {
+        id: "b2_11",
+        part: "Bộ 2: TN Bổ sung",
+        q: "Hình phạt được áp dụng thi hành khi:",
+        options: [
+          "Bản án, quyết định của Tòa án đã có hiệu lực pháp luật",
+          "Chấp hành xong án phạt tù",
+          "Thi hành xong án phạt tiền",
+          "Được hưởng án treo"
+        ],
+        correct: 0,
+        exp: "Bản án hình sự chỉ được đưa ra thi hành hình phạt khi đã có hiệu lực pháp luật."
+      },
+      {
+        id: "b2_12",
+        part: "Bộ 2: TN Bổ sung",
+        q: "Việc xét lại bản án, quyết định chưa có hiệu lực pháp luật bị kháng cáo, kháng nghị thuộc giai đoạn:",
+        options: [
+          "Xét xử tái thẩm",
+          "Xét xử sơ thẩm",
+          "Xét xử phúc thẩm",
+          "Xét xử giám đốc thẩm"
+        ],
+        correct: 2,
+        exp: "Xét xử phúc thẩm là việc Tòa án cấp trên trực tiếp xét xử lại vụ án mà bản án, quyết định của Tòa án cấp sơ thẩm chưa có hiệu lực pháp luật bị kháng cáo hoặc kháng nghị."
+      },
+      {
+        id: "b2_13",
+        part: "Bộ 2: TN Bổ sung",
+        q: "Trình tự tố tụng hình sự được sắp xếp theo thứ tự nào sau đây?",
+        options: [
+          "Điều tra - khởi tố - truy tố - xét xử",
+          "Khởi tố - truy tố - điều tra – xét xử",
+          "Truy tố - điều tra - khởi tố - xét xử",
+          "Khởi tố - điều tra – truy tố - xét xử"
+        ],
+        correct: 3,
+        exp: "Trình tự chuẩn của tố tụng hình sự: Khởi tố vụ án → Điều tra → Truy tố (Viện kiểm sát) → Xét xử (Tòa án) → Thi hành án."
+      },
+      {
+        id: "b2_14",
+        part: "Bộ 2: TN Bổ sung",
+        q: "Khi có những tình tiết mới được phát hiện có thể làm thay đổi cơ bản nội dung của bản án, quyết định đã có hiệu lực pháp luật sẽ được giải quyết theo trình tự:",
+        options: [
+          "Giám đốc thẩm",
+          "Tái thẩm",
+          "Phúc thẩm",
+          "Tất cả đều đúng"
+        ],
+        correct: 1,
+        exp: "Tái thẩm là xét lại bản án, quyết định đã có hiệu lực pháp luật nhưng bị kháng nghị vì có những tình tiết mới được phát hiện có thể làm thay đổi cơ bản nội dung bản án."
+      },
+      {
+        id: "b2_15",
+        part: "Bộ 2: TN Bổ sung",
+        q: "Năng lực pháp luật của pháp nhân chấm dứt khi pháp nhân:",
+        options: [
+          "Không hoàn thành nghĩa vụ theo hợp đồng",
+          "Bị giải thể hoặc bị tuyên bố phá sản",
+          "Thay đổi người đại diện theo pháp luật",
+          "Tạm ngừng kinh doanh"
+        ],
+        correct: 1,
+        exp: "Năng lực pháp luật dân sự của pháp nhân chấm dứt kể từ thời điểm chấm dứt pháp nhân (giải thể, phá sản, hợp nhất, sáp nhập...)."
+      },
+      {
+        id: "b2_16",
+        part: "Bộ 2: TN Bổ sung",
+        q: "Quan hệ pháp luật hình thành do:",
+        options: [
+          "Ý chí của cá nhân tham gia quan hệ xã hội",
+          "Ý chí của Nhà nước (thông qua quy phạm pháp luật)",
+          "Ý chí của pháp nhân",
+          "Ý chí của tổ chức xã hội"
+        ],
+        correct: 1,
+        exp: "Quan hệ pháp luật xuất hiện trên cơ sở quy phạm pháp luật - vốn thể hiện ý chí của Nhà nước."
+      },
+      {
+        id: "b2_17",
+        part: "Bộ 2: TN Bổ sung",
+        q: "Một trong những điều kiện để di chúc bằng văn bản có người làm chứng có hiệu lực là:",
+        options: [
+          "Phải được công chứng, chứng thực",
+          "Phải có ít nhất hai người làm chứng",
+          "Phải đánh số từng trang",
+          "Người làm chứng phải ký xác nhận trước mặt người lập di chúc"
+        ],
+        correct: 3,
+        exp: "Trường hợp người lập di chúc không tự mình viết bản di chúc thì có thể nhờ người khác viết nhưng phải có ít nhất 2 người làm chứng và người làm chứng phải ký xác nhận trước mặt người lập di chúc."
+      },
+      {
+        id: "b2_18",
+        part: "Bộ 2: TN Bổ sung",
+        q: "Năng lực hành vi xuất hiện ở cá nhân khi:",
+        options: [
+          "Có khả năng nhận thức",
+          "Được sinh ra",
+          "Đạt đến độ tuổi nhất định",
+          "Đạt đến độ tuổi nhất định và có khả năng nhận thức"
+        ],
+        correct: 3,
+        exp: "Cá nhân chỉ có năng lực hành vi khi đạt độ tuổi luật định và có khả năng nhận thức, điều khiển hành vi."
+      },
+      {
+        id: "b2_19",
+        part: "Bộ 2: TN Bổ sung",
+        q: "Năng lực hành vi của pháp nhân xuất hiện:",
+        options: [
+          "Khi được cấp con dấu và mã số thuế",
+          "Cùng thời điểm với năng lực pháp luật (khi được thành lập hợp pháp)",
+          "Sau khi hoạt động 1 năm",
+          "Tất cả đều đúng"
+        ],
+        correct: 1,
+        exp: "Năng lực pháp luật và năng lực hành vi của pháp nhân phát sinh đồng thời kể từ thời điểm cơ quan nhà nước có thẩm quyền thành lập hoặc cho phép thành lập."
+      },
+      {
+        id: "b2_20",
+        part: "Bộ 2: TN Bổ sung",
+        q: "Sự biến pháp lý là những sự kiện thực tế:",
+        options: [
+          "Không phản ánh ý chí của con người",
+          "Phản ánh ý chí của con người",
+          "Được pháp luật quy định",
+          "Không phản ánh ý chí của con người và được pháp luật quy định"
+        ],
+        correct: 3,
+        exp: "Sự biến pháp lý hội tụ 2 yếu tố: xảy ra khách quan không phụ thuộc ý chí con người và được pháp luật dự liệu gắn với hậu quả pháp lý."
+      },
+      {
+        id: "b2_21",
+        part: "Bộ 2: TN Bổ sung",
+        q: "Hợp đồng dân sự được thể hiện qua hình thức:",
+        options: [
+          "Hợp đồng bằng lời nói (miệng)",
+          "Hợp đồng bằng văn bản không có công chứng, chứng thực",
+          "Hợp đồng bằng văn bản có công chứng, chứng thực (hoặc hành vi cụ thể)",
+          "Tất cả đều đúng"
+        ],
+        correct: 3,
+        exp: "Hợp đồng dân sự có thể được giao kết bằng lời nói, bằng văn bản (có hoặc không công chứng, chứng thực) hoặc bằng hành vi cụ thể."
+      },
+      {
+        id: "b2_22",
+        part: "Bộ 2: TN Bổ sung",
+        q: "Tòa án nhân dân tối cao có thẩm quyền:",
+        options: [
+          "Sơ thẩm vụ án hình sự có khung hình phạt đến chung thân hoặc tử hình",
+          "Phúc thẩm bản án hình sự của TAND cấp huyện",
+          "Giám đốc thẩm, tái thẩm bản án, quyết định đã có hiệu lực pháp luật bị kháng nghị",
+          "Tất cả đều đúng"
+        ],
+        correct: 2,
+        exp: "TAND tối cao là cơ quan xét xử cao nhất, thực hiện giám đốc thẩm, tái thẩm các bản án, quyết định của Tòa án các cấp đã có hiệu lực pháp luật bị kháng nghị theo luật định."
+      },
+      {
+        id: "b2_23",
+        part: "Bộ 2: TN Bổ sung",
+        q: "Trong bộ máy nhà nước ta, cơ quan quyền lực Nhà nước cao nhất là:",
+        options: [
+          "Chính phủ",
+          "Chủ tịch nước",
+          "Ủy ban nhân dân",
+          "Quốc hội"
+        ],
+        correct: 3,
+        exp: "Quốc hội là cơ quan đại biểu cao nhất của Nhân dân, cơ quan quyền lực nhà nước cao nhất của nước CHXHCN Việt Nam."
+      },
+      {
+        id: "b2_24",
+        part: "Bộ 2: TN Bổ sung",
+        q: "Cơ quan hành chính Nhà nước trong bộ máy Nhà nước ta là:",
+        options: [
+          "Hội đồng nhân dân",
+          "Viện Kiểm sát nhân dân",
+          "Tòa án nhân dân",
+          "Bộ Tư pháp (và Chính phủ, UBND các cấp)"
+        ],
+        correct: 3,
+        exp: "Bộ Tư pháp là cơ quan của Chính phủ, thuộc hệ thống cơ quan hành chính nhà nước."
+      },
+      {
+        id: "b2_25",
+        part: "Bộ 2: TN Bổ sung",
+        q: "Hình phạt cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định được tính thi hành từ khi:",
+        options: [
+          "Chấp hành xong án phạt tù",
+          "Từ ngày bản án có hiệu lực pháp luật nếu hình phạt chính là cảnh cáo, phạt tiền, cải tạo không giam giữ hoặc án treo",
+          "Cả a và b đều đúng",
+          "Chỉ áp dụng khi phạm tội tham nhũng"
+        ],
+        correct: 2,
+        exp: "Thời hạn cấm được tính từ ngày bản án có hiệu lực pháp luật nếu hình phạt chính là cảnh cáo, phạt tiền, cải tạo không giam giữ hoặc án treo; hoặc từ ngày chấp hành xong hình phạt tù."
+      },
+      {
+        id: "b2_26",
+        part: "Bộ 2: TN Bổ sung",
+        q: "Hệ thống cơ quan xét xử hiện nay bao gồm:",
+        options: [
+          "Tòa hình sự, Tòa dân sự và các Tòa chuyên trách",
+          "Tòa sơ thẩm và Tòa phúc thẩm",
+          "Tòa án nhân dân tối cao, TAND cấp cao, TAND tỉnh (thành phố), TAND huyện (quận) và các Tòa án quân sự",
+          "Tòa án nhân dân và Viện kiểm sát nhân dân các cấp"
+        ],
+        correct: 2,
+        exp: "Hệ thống Tòa án gồm TAND tối cao và các Tòa án khác do luật định (TAND cấp cao, tỉnh, huyện và Tòa án quân sự các cấp)."
+      },
+      {
+        id: "b2_27",
+        part: "Bộ 2: TN Bổ sung",
+        q: "Công dân có quyền ứng cử vào Quốc hội và Hội đồng nhân dân theo quy định của pháp luật khi:",
+        options: [
+          "Đủ 21 tuổi trở lên",
+          "Đủ 20 tuổi trở lên",
+          "Đủ 16 tuổi trở lên",
+          "Đủ 18 tuổi trở lên"
+        ],
+        correct: 0,
+        exp: "Công dân đủ 18 tuổi trở lên có quyền bầu cử và đủ 21 tuổi trở lên có quyền ứng cử vào Quốc hội, Hội đồng nhân dân."
+      },
+      {
+        id: "b2_28",
+        part: "Bộ 2: TN Bổ sung",
+        q: "Chủ thể có tự do ý chí để lựa chọn cách thức xử sự phù hợp với ý chí của mình là dấu hiệu thuộc về:",
+        options: [
+          "Năng lực pháp luật",
+          "Năng lực trách nhiệm pháp lý",
+          "Năng lực chủ thể",
+          "Năng lực hành vi"
+        ],
+        correct: 3,
+        exp: "Năng lực hành vi bao gồm khả năng nhận thức và tự do ý chí lựa chọn hành vi xử sự."
+      },
+      {
+        id: "b2_29",
+        part: "Bộ 2: TN Bổ sung",
+        q: "Người thừa kế di sản là cá nhân phải là:",
+        options: [
+          "Người đủ 18 tuổi vào thời điểm mở thừa kế",
+          "Người còn sống vào thời điểm mở thừa kế (hoặc sinh ra và còn sống sau thời điểm mở thừa kế nhưng đã thành thai trước khi người để lại di sản chết)",
+          "Người không có tài sản",
+          "Bắt buộc là công dân Việt Nam"
+        ],
+        correct: 1,
+        exp: "Người thừa kế là cá nhân phải là người còn sống vào thời điểm mở thừa kế hoặc đã thành thai trước khi người để lại di sản chết và sinh ra còn sống."
+      },
+      {
+        id: "b2_30",
+        part: "Bộ 2: TN Bổ sung",
+        q: "Phân chia thừa kế theo pháp luật được áp dụng khi:",
+        options: [
+          "Không có di chúc hoặc di chúc không hợp pháp; phần tài sản không định đoạt trong di chúc",
+          "Người thừa kế theo di chúc chết trước hoặc chết cùng thời điểm với người lập di chúc",
+          "Người thừa kế theo di chúc từ chối nhận di sản hoặc không có quyền hưởng di sản",
+          "Tất cả đều đúng"
+        ],
+        correct: 3,
+        exp: "Tất cả các trường hợp trên đều áp dụng chia thừa kế theo pháp luật (Điều 650 BLDS 2015)."
+      },
+      {
+        id: "b2_31",
+        part: "Bộ 2: TN Bổ sung",
+        q: "Người được hưởng thừa kế không phụ thuộc vào nội dung của di chúc là:",
+        options: [
+          "Con chưa thành niên (và cha, mẹ, vợ, chồng, con thành niên không có khả năng lao động)",
+          "Cháu đích tôn",
+          "Con trưởng",
+          "Con thứ"
+        ],
+        correct: 0,
+        exp: "Theo Điều 644 BLDS 2015: Con chưa thành niên, cha, mẹ, vợ, chồng, con thành niên mà không có khả năng lao động được hưởng ít nhất 2/3 suất của một người thừa kế theo pháp luật."
+      },
+      {
+        id: "b2_32",
+        part: "Bộ 2: TN Bổ sung",
+        q: "Năng lực hành vi dân sự của cá nhân bị Tòa án tuyên bố hạn chế khi:",
+        options: [
+          "Không có khả năng nhận thức",
+          "Đủ 6 tuổi đến chưa đủ 18 tuổi",
+          "Nghiện ma túy, nghiện các chất kích thích khác dẫn đến phá tán tài sản của gia đình",
+          "Tất cả đều sai"
+        ],
+        correct: 2,
+        exp: "Người nghiện ma túy, nghiện các chất kích thích khác dẫn đến phá tán tài sản của gia đình thì theo yêu cầu của người có quyền, lợi ích liên quan, Tòa án có thể ra quyết định tuyên bố người này là người bị hạn chế năng lực hành vi dân sự."
+      },
+      {
+        id: "b2_33",
+        part: "Bộ 2: TN Bổ sung",
+        q: "Cá nhân không có năng lực hành vi dân sự khi:",
+        options: [
+          "Nghiện rượu",
+          "Bị Tòa án tuyên bố hạn chế năng lực hành vi",
+          "Bị bệnh tâm thần (mất năng lực hành vi dân sự)",
+          "Người chưa đủ 6 tuổi"
+        ],
+        correct: 3,
+        exp: "Người chưa đủ 6 tuổi không có năng lực hành vi dân sự; giao dịch dân sự của người chưa đủ 6 tuổi do người đại diện theo pháp luật xác lập, thực hiện."
+      },
+      {
+        id: "b2_34",
+        part: "Bộ 2: TN Bổ sung",
+        q: "Trục xuất là hình phạt chỉ áp dụng đối với:",
+        options: [
+          "Người không có quốc tịch",
+          "Công dân Việt Nam",
+          "Người nước ngoài (người có quốc tịch nước ngoài hoặc người không quốc tịch phạm tội tại Việt Nam)",
+          "Cả a và c đúng"
+        ],
+        correct: 3,
+        exp: "Trục xuất là buộc người nước ngoài bị kết án (bao gồm người mang quốc tịch nước ngoài và người không quốc tịch) phải rời khỏi lãnh thổ nước CHXHCN Việt Nam."
+      },
+      {
+        id: "b2_35",
+        part: "Bộ 2: TN Bổ sung",
+        q: "Tử hình là hình phạt:",
+        options: [
+          "Tước quyền công dân của người phạm tội",
+          "Tước quyền sống của người phạm tội",
+          "Cách ly người phạm tội ra khỏi xã hội có thời hạn",
+          "Tất cả đều đúng"
+        ],
+        correct: 1,
+        exp: "Tử hình là hình phạt đặc biệt chỉ áp dụng đối với người phạm tội đặc biệt nghiêm trọng, nhằm tước bỏ quyền sống của người bị kết án."
+      },
+      {
+        id: "b2_36",
+        part: "Bộ 2: TN Bổ sung",
+        q: "Biện pháp cưỡng chế nào sau đây là hình phạt trong Bộ luật Hình sự?",
+        options: [
+          "Giáo dục tại xã, phường, thị trấn",
+          "Cải tạo không giam giữ",
+          "Bắt tạm giam",
+          "Đưa vào trường giáo dưỡng"
+        ],
+        correct: 1,
+        exp: "Cải tạo không giam giữ là một trong các hình phạt chính quy định tại Điều 32 BLHS. Các biện pháp còn lại là biện pháp giám sát/giáo dục hoặc biện pháp ngăn chặn."
+      },
+      {
+        id: "b2_37",
+        part: "Bộ 2: TN Bổ sung",
+        q: "Biện pháp cưỡng chế nào sau đây là hình phạt?",
+        options: [
+          "Phạt tiền (do Tòa án tuyên theo BLHS)",
+          "Bắt tạm giam",
+          "Đưa vào trường giáo dưỡng",
+          "Tất cả đều sai"
+        ],
+        correct: 0,
+        exp: "Phạt tiền vừa có thể là hình phạt chính, vừa có thể là hình phạt bổ sung trong Bộ luật Hình sự."
+      },
+      {
+        id: "b2_38",
+        part: "Bộ 2: TN Bổ sung",
+        q: "[Tình huống vụ án Trộm cắp 500 triệu] Những tình tiết nào sau đây thuộc về mặt khách quan của vi phạm pháp luật?",
+        options: [
+          "P bẻ khóa mở cửa cho đồng bọn",
+          "Số tài sản trộm cắp được trị giá 500 triệu đồng",
+          "Nhà anh V mất trộm vào đêm 5/6/2005",
+          "Tất cả đều đúng"
+        ],
+        correct: 3,
+        exp: "Hành vi bẻ khóa trộm cắp, hậu quả tài sản 500 triệu bị chiếm đoạt và thời gian/địa điểm phạm tội đều thuộc mặt khách quan của vi phạm pháp luật."
+      },
+      {
+        id: "b2_39",
+        part: "Bộ 2: TN Bổ sung",
+        q: "[Tình huống vụ án] N sinh tháng 7/1991, phạm tội trộm cắp tài sản vào ngày 5/6/2005 (lúc 13 tuổi 11 tháng). N không phải chịu trách nhiệm hình sự vì:",
+        options: [
+          "Là người chưa thành niên",
+          "Vì chưa đủ 14 tuổi tại thời điểm thực hiện hành vi phạm tội",
+          "Vì chỉ là đồng phạm giúp sức",
+          "Vì tài sản đã được thu hồi"
+        ],
+        correct: 1,
+        exp: "Người dưới 14 tuổi không phải chịu trách nhiệm hình sự trong mọi trường hợp (tại thời điểm 5/6/2005, N sinh tháng 7/1991 nên chưa đủ 14 tuổi)."
+      },
+      {
+        id: "b2_40",
+        part: "Bộ 2: TN Bổ sung",
+        q: "[Tình huống vụ án] Hành vi trộm cắp có khung hình phạt từ 12 năm đến 20 năm hoặc tù chung thân. Hãy xác định loại tội phạm:",
+        options: [
+          "Tội phạm ít nghiêm trọng",
+          "Tội phạm nghiêm trọng",
+          "Tội phạm rất nghiêm trọng",
+          "Tội phạm đặc biệt nghiêm trọng"
+        ],
+        correct: 3,
+        exp: "Tội phạm có mức cao nhất của khung hình phạt trên 15 năm tù, tù chung thân hoặc tử hình là tội phạm đặc biệt nghiêm trọng."
+      },
+      {
+        id: "b2_41",
+        part: "Bộ 2: TN Bổ sung",
+        q: "[Tình huống vụ án] D đang hưởng án treo với hình phạt tù là 2 năm (thử thách 3 năm, mới được 1 năm) lại phạm tội mới bị tuyên 7 năm tù. Tổng hợp hình phạt đối với D là:",
+        options: [
+          "10 năm tù giam",
+          "8 năm rưỡi tù giam",
+          "9 năm tù giam (7 năm + 2 năm án treo chuyển thành tù giam)",
+          "7 năm tù giam"
+        ],
+        correct: 2,
+        exp: "Khi người đang hưởng án treo phạm tội mới trong thời gian thử thách, Tòa án buộc phải chấp hành hình phạt của bản án trước (2 năm) và tổng hợp với hình phạt của bản án mới (7 năm) = 9 năm tù giam."
+      },
+      {
+        id: "b2_42",
+        part: "Bộ 2: TN Bổ sung",
+        q: "[Bài tập thừa kế] Ông A có tài sản riêng 600 triệu, vợ là B, con ruột C (có vợ và 1 con), con nuôi D. Ông A qua đời cùng lúc với con ruột C trong tai nạn. Chia thừa kế theo pháp luật của ông A:",
+        options: [
+          "B, con của C (thừa kế thế vị), và D mỗi người được 200 triệu",
+          "B, con của C, vợ của C mỗi người 150 triệu, D 150 triệu",
+          "B được 400 triệu, con của C và D mỗi người 100 triệu",
+          "B 300 triệu, con của C và D mỗi người 150 triệu"
+        ],
+        correct: 0,
+        exp: "Hàng thừa kế thứ nhất của ông A gồm: vợ B, con ruột C (chết cùng thời điểm nên con của C được hưởng thừa kế thế vị suất của C) và con nuôi D. Di sản 600 triệu chia đều 3 suất = 200 triệu/suất."
+      },
+
+      // --- BỘ 3: BỘ ĐỀ TỔNG HỢP 72 CÂU (Trang 14 - 32) ---
+      {
+        id: "b3_1",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Bản chất của Nhà nước là:",
+        options: [
+          "Tính giai cấp",
+          "Tính xã hội",
+          "Tính dân tộc",
+          "Cả a và b đều đúng"
+        ],
+        correct: 3,
+        exp: "Bản chất của nhà nước luôn bao gồm hai thuộc tính thống nhất: tính giai cấp và tính xã hội."
+      },
+      {
+        id: "b3_2",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Trong những nhận định sau, nhận định nào KHÔNG phải là đặc trưng của nhà nước?",
+        options: [
+          "Phân chia lãnh thổ theo đơn vị hành chính và quản lý dân cư theo lãnh thổ",
+          "Thiết lập trên cơ sở các giai cấp đối kháng trong xã hội",
+          "Có chủ quyền quốc gia",
+          "Ban hành pháp luật và quản lý xã hội bằng pháp luật"
+        ],
+        correct: 1,
+        exp: "Nhà nước có 5 đặc trưng cơ bản (quyền lực công cộng đặc biệt, phân chia dân cư theo lãnh thổ, chủ quyền quốc gia, ban hành pháp luật, quy định và thu thuế). 'Thiết lập trên cơ sở giai cấp đối kháng' nói về nguồn gốc/bản chất chứ không phải đặc trưng phân biệt nhà nước với tổ chức xã hội khác."
+      },
+      {
+        id: "b3_3",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Câu nào sau đây KHÔNG đúng về Quốc hội?",
+        options: [
+          "Là cơ quan đại biểu cao nhất của nhân dân",
+          "Là cơ quan quyền lực nhà nước cao nhất",
+          "Là cơ quan trong hệ thống cơ quan tư pháp",
+          "Là cơ quan giám sát tối cao toàn bộ hoạt động của nhà nước"
+        ],
+        correct: 2,
+        exp: "Quốc hội là cơ quan lập pháp (quyền lực nhà nước cao nhất), không phải cơ quan tư pháp (Tòa án là cơ quan xét xử thực hiện quyền tư pháp)."
+      },
+      {
+        id: "b3_4",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Hội đồng nhân dân là:",
+        options: [
+          "Cơ quan quyền lực nhà nước ở địa phương",
+          "Do nhân dân địa phương gián tiếp bầu ra",
+          "Cơ quan chấp hành của Quốc hội",
+          "Cả a và b đều đúng"
+        ],
+        correct: 0,
+        exp: "Hội đồng nhân dân là cơ quan quyền lực nhà nước ở địa phương, đại diện cho ý chí, nguyện vọng và quyền làm chủ của Nhân dân, do Nhân dân địa phương trực tiếp bầu ra."
+      },
+      {
+        id: "b3_5",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Hệ thống cơ quan xét xử bao gồm:",
+        options: [
+          "Tòa án nhân dân tối cao",
+          "Tòa án nhân dân các cấp",
+          "Tòa án quân sự các cấp",
+          "Cả a, b, c đều đúng"
+        ],
+        correct: 3,
+        exp: "Hệ thống cơ quan xét xử nước ta gồm TAND tối cao, TAND các cấp và các Tòa án quân sự."
+      },
+      {
+        id: "b3_6",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Chủ thể tham gia quan hệ pháp luật cần phải có đầy đủ các loại năng lực sau:",
+        options: [
+          "Năng lực chủ thể (bao gồm năng lực pháp luật và năng lực hành vi)",
+          "Chỉ cần năng lực pháp luật",
+          "Chỉ cần năng lực hành vi",
+          "Cả a, b, c đều sai"
+        ],
+        correct: 0,
+        exp: "Để trở thành chủ thể của một QHPL cụ thể, cá nhân/tổ chức phải có năng lực chủ thể (gồm năng lực pháp luật và năng lực hành vi)."
+      },
+      {
+        id: "b3_7",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Đặc điểm của văn bản quy phạm pháp luật là:",
+        options: [
+          "Do cơ quan nhà nước có thẩm quyền ban hành",
+          "Chứa đựng các quy tắc xử sự mang tính bắt buộc chung",
+          "Được áp dụng nhiều lần trong đời sống",
+          "Cả a, b, c đều đúng"
+        ],
+        correct: 3,
+        exp: "Văn bản QPPL hội tụ đầy đủ cả 3 đặc điểm trên."
+      },
+      {
+        id: "b3_8",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Bộ phận giả định của quy phạm pháp luật nói đến các yếu tố sau:",
+        options: [
+          "Hoàn cảnh",
+          "Điều kiện",
+          "Cách thức xử sự",
+          "Hoàn cảnh, điều kiện, thời gian, địa điểm"
+        ],
+        correct: 3,
+        exp: "Giả định nêu rõ chủ thể nào, trong hoàn cảnh, điều kiện, thời gian, địa điểm nào thì chịu sự tác động của quy phạm pháp luật."
+      },
+      {
+        id: "b3_9",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Điểm nào sau đây KHÔNG phải là đặc điểm của quan hệ pháp luật?",
+        options: [
+          "Là quan hệ xã hội",
+          "Không mang tính ý chí",
+          "Được bảo đảm thực hiện bằng các biện pháp cưỡng chế nhà nước",
+          "Xuất hiện trên cơ sở các quy phạm pháp luật"
+        ],
+        correct: 1,
+        exp: "Quan hệ pháp luật luôn mang tính ý chí (ý chí của Nhà nước và ý chí của các bên tham gia quan hệ), nên nói 'không mang tính ý chí' là sai."
+      },
+      {
+        id: "b3_10",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Vi phạm pháp luật được cấu thành bởi:",
+        options: [
+          "Mặt khách quan",
+          "Mặt chủ quan",
+          "Chủ thể và khách thể",
+          "Cả a, b, c đều đúng"
+        ],
+        correct: 3,
+        exp: "Cấu thành của vi phạm pháp luật gồm 4 yếu tố: Mặt khách quan, Mặt chủ quan, Chủ thể và Khách thể."
+      },
+      {
+        id: "b3_11",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Mặt chủ quan của vi phạm pháp luật bao gồm:",
+        options: [
+          "Lỗi",
+          "Động cơ",
+          "Mục đích",
+          "Cả a, b, c đều đúng"
+        ],
+        correct: 3,
+        exp: "Mặt chủ quan gồm 3 yếu tố tâm lý bên trong: Lỗi (bắt buộc), Động cơ và Mục đích."
+      },
+      {
+        id: "b3_12",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Chủ tịch nước có quyền ban hành văn bản quy phạm pháp luật nào?",
+        options: [
+          "Lệnh, quyết định",
+          "Lệnh, quyết định, chỉ thị",
+          "Lệnh, nghị quyết, quyết định",
+          "Pháp lệnh, quyết định"
+        ],
+        correct: 0,
+        exp: "Theo Hiến pháp và Luật Ban hành VBQPPL, Chủ tịch nước ban hành Lệnh và Quyết định."
+      },
+      {
+        id: "b3_13",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Ủy ban thường vụ Quốc hội có quyền ban hành:",
+        options: [
+          "Hiến pháp, luật, pháp lệnh",
+          "Pháp lệnh, nghị quyết",
+          "Luật, pháp lệnh, nghị quyết",
+          "Pháp lệnh, nghị quyết, nghị định"
+        ],
+        correct: 1,
+        exp: "Ủy ban Thường vụ Quốc hội ban hành Pháp lệnh và Nghị quyết."
+      },
+      {
+        id: "b3_14",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Bộ Giáo dục và Đào tạo (Bộ trưởng) có quyền ban hành loại VBQPPL nào?",
+        options: [
+          "Quyết định, thông tư, chỉ thị",
+          "Thông tư",
+          "Quyết định, chỉ thị",
+          "Không được quyền ban hành văn bản quy phạm pháp luật"
+        ],
+        correct: 1,
+        exp: "Bộ trưởng, Thủ trưởng cơ quan ngang bộ ban hành VBQPPL là Thông tư."
+      },
+      {
+        id: "b3_15",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Loại văn bản quy phạm pháp luật nào sau đây là văn bản luật?",
+        options: [
+          "Hiến pháp, đạo luật",
+          "Hiến pháp, đạo luật, bộ luật (và nghị quyết của Quốc hội chứa QPPL)",
+          "Hiến pháp, đạo luật, pháp lệnh",
+          "Hiến pháp, đạo luật, bộ luật, pháp lệnh"
+        ],
+        correct: 1,
+        exp: "Văn bản luật do Quốc hội ban hành gồm Hiến pháp, Bộ luật, Đạo luật (Luật) và Nghị quyết của Quốc hội. Pháp lệnh là văn bản dưới luật."
+      },
+      {
+        id: "b3_16",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Di chúc bằng văn bản có thể được lập dưới các hình thức sau:",
+        options: [
+          "Văn bản không có người làm chứng",
+          "Văn bản có người làm chứng",
+          "Văn bản được công chứng hoặc chứng thực",
+          "Cả a, b, c đều đúng"
+        ],
+        correct: 3,
+        exp: "Theo BLDS 2015, di chúc bằng văn bản bao gồm cả 3 loại trên (ngoài ra còn di chúc miệng trong trường hợp tính mạng bị đe dọa)."
+      },
+      {
+        id: "b3_17",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Đối tượng nào sau đây thuộc diện được hưởng thừa kế không phụ thuộc vào nội dung của di chúc?",
+        options: [
+          "Con, cha, mẹ, vợ, chồng",
+          "Con chưa thành niên, cha, mẹ",
+          "Con chưa thành niên, cha, mẹ, vợ, chồng",
+          "Con chưa thành niên, cha, mẹ, vợ, chồng, con đã thành niên nhưng không có khả năng lao động"
+        ],
+        correct: 3,
+        exp: "Đầy đủ 5 đối tượng theo Điều 644 BLDS 2015: Con chưa thành niên, cha, mẹ, vợ, chồng, và con thành niên mà không có khả năng lao động."
+      },
+      {
+        id: "b3_18",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Tội phạm ít nghiêm trọng có mức cao nhất của khung hình phạt là đến:",
+        options: [
+          "3 năm tù (hoặc phạt tiền, phạt cải tạo không giam giữ)",
+          "5 năm tù",
+          "7 năm tù",
+          "15 năm tù"
+        ],
+        correct: 0,
+        exp: "Phân loại tội phạm: Ít nghiêm trọng (đến 3 năm tù); Nghiêm trọng (trên 3 đến 7 năm tù); Rất nghiêm trọng (trên 7 đến 15 năm tù); Đặc biệt nghiêm trọng (trên 15 năm, chung thân, tử hình)."
+      },
+      {
+        id: "b3_19",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Thời hiệu truy cứu trách nhiệm hình sự đối với tội phạm nghiêm trọng là:",
+        options: [
+          "5 năm",
+          "10 năm",
+          "15 năm",
+          "20 năm"
+        ],
+        correct: 1,
+        exp: "Thời hiệu truy cứu TNHS: 5 năm (ít nghiêm trọng), 10 năm (nghiêm trọng), 15 năm (rất nghiêm trọng), 20 năm (đặc biệt nghiêm trọng)."
+      },
+      {
+        id: "b3_20",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Trong trường hợp nào sau đây Tòa án tiến hành tái thẩm vụ án hình sự?",
+        options: [
+          "Việc điều tra, xét hỏi tại phiên tòa phiến diện hoặc không đầy đủ",
+          "Điều tra viên, Kiểm sát viên, Thẩm phán, Hội thẩm nhân dân đã có kết luận không đúng làm cho vụ án bị xét xử sai (căn cứ tái thẩm)",
+          "Có sự vi phạm nghiêm trọng thủ tục trong khi điều tra, truy tố, xét xử",
+          "Có những sai lầm nghiêm trọng trong việc áp dụng Bộ luật hình sự"
+        ],
+        correct: 1,
+        exp: "Điều tra viên, Kiểm sát viên, Thẩm phán, Hội thẩm cố ý làm sai lệch hồ sơ hoặc kết luận không đúng làm vụ án xét xử sai là căn cứ kháng nghị tái thẩm (các phương án còn lại là căn cứ giám đốc thẩm)."
+      },
+      {
+        id: "b3_21",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Nguyên nhân cốt lõi (trực tiếp) của sự ra đời nhà nước theo học thuyết Mác - Lênin là:",
+        options: [
+          "Kết quả của 03 lần phân công lao động trong lịch sử",
+          "Kết quả của nền sản xuất hàng hóa cùng những hoạt động thương nghiệp",
+          "Nhu cầu về sự cần thiết phải có một tổ chức để dập tắt xung đột giai cấp (mâu thuẫn giai cấp không thể điều hòa được)",
+          "Nhu cầu về sự cần thiết phải có một tổ chức thay thế thị tộc - bộ lạc"
+        ],
+        correct: 2,
+        exp: "Nhà nước là sản phẩm và biểu hiện của những mâu thuẫn giai cấp không thể điều hòa được."
+      },
+      {
+        id: "b3_22",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Tính giai cấp của nhà nước thể hiện ở chỗ:",
+        options: [
+          "Nhà nước là một bộ máy trấn áp giai cấp",
+          "Nhà nước là một bộ máy của giai cấp này thống trị giai cấp khác",
+          "Nhà nước ra đời là sản phẩm của xã hội có giai cấp",
+          "Cả a, b, c đều đúng"
+        ],
+        correct: 3,
+        exp: "Tính giai cấp của nhà nước bao hàm đầy đủ cả 3 nội dung trên."
+      },
+      {
+        id: "b3_23",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Chủ quyền quốc gia là:",
+        options: [
+          "Quyền độc lập tự quyết của quốc gia trong lĩnh vực đối nội",
+          "Quyền độc lập tự quyết của quốc gia trong lĩnh vực đối ngoại",
+          "Quyền tối cao của quốc gia trong phạm vi lãnh thổ của mình",
+          "Cả a, b, c đều đúng"
+        ],
+        correct: 3,
+        exp: "Chủ quyền quốc gia thể hiện quyền tối cao của nhà nước trong đối nội và độc lập tự quyết trong đối ngoại."
+      },
+      {
+        id: "b3_24",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Chính sách nào sau đây thuộc về chức năng đối nội của nhà nước?",
+        options: [
+          "Tiếp thu tinh hoa văn hóa nhân loại",
+          "Tương trợ tư pháp giữa các quốc gia",
+          "Tăng cường sản xuất các mặt hàng xuất khẩu công nghệ cao trong nước",
+          "Cả a, b, c"
+        ],
+        correct: 2,
+        exp: "Phát triển kinh tế, sản xuất hàng hóa trong nước thuộc chức năng đối nội; các hoạt động quan hệ với nước ngoài thuộc chức năng đối ngoại."
+      },
+      {
+        id: "b3_25",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Lịch sử xã hội loài người đã tồn tại mấy kiểu nhà nước, bao gồm các kiểu nhà nước nào?",
+        options: [
+          "4 – chủ nô – phong kiến – tư hữu – XHCN",
+          "4 – chủ nô – phong kiến – tư sản – XHCN",
+          "4 – chủ nô – chiếm hữu nô lệ – tư bản - XHCN",
+          "4 – địa chủ – nông nô, phong kiến – tư bản - XHCN"
+        ],
+        correct: 1,
+        exp: "Có 4 kiểu nhà nước trong lịch sử: Kiểu nhà nước chủ nô, kiểu nhà nước phong kiến, kiểu nhà nước tư sản và kiểu nhà nước XHCN."
+      },
+      {
+        id: "b3_26",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Tính giai cấp của pháp luật thể hiện ở chỗ:",
+        options: [
+          "Pháp luật là sản phẩm của xã hội có giai cấp",
+          "Pháp luật là ý chí của giai cấp thống trị được đề lên thành luật",
+          "Pháp luật là công cụ để điều chỉnh các mối quan hệ giai cấp",
+          "Cả a, b và c"
+        ],
+        correct: 3,
+        exp: "Tính giai cấp của pháp luật thể hiện ở nguồn gốc, bản chất ý chí giai cấp thống trị và mục đích điều chỉnh quan hệ giai cấp."
+      },
+      {
+        id: "b3_27",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Nhà nước là:",
+        options: [
+          "Một tổ chức xã hội có giai cấp",
+          "Một tổ chức xã hội có chủ quyền quốc gia",
+          "Một tổ chức xã hội có luật lệ (ban hành pháp luật)",
+          "Cả a, b, c"
+        ],
+        correct: 3,
+        exp: "Nhà nước là tổ chức quyền lực chính trị đặc biệt có giai cấp, có chủ quyền quốc gia và ban hành pháp luật."
+      },
+      {
+        id: "b3_28",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Hình thức nhà nước được thể hiện chủ yếu ở mấy khía cạnh, đó là:",
+        options: [
+          "3 - hình thức chính thể, hình thức cấu trúc nhà nước và chế độ KT-XH",
+          "3 - hình thức chính thể, hình thức cấu trúc nhà nước và chế độ chính trị",
+          "3 - hình thức chuyên chính, hình thức cấu trúc nhà nước và chế độ KT-XH",
+          "3 - hình thức chuyên chính, hình thức cấu trúc nhà nước và chế độ chính trị"
+        ],
+        correct: 1,
+        exp: "Hình thức nhà nước gồm 3 yếu tố: Hình thức chính thể, Hình thức cấu trúc nhà nước và Chế độ chính trị."
+      },
+      {
+        id: "b3_29",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Để đảm bảo nguyên tắc thống nhất trong việc xây dựng và áp dụng pháp luật thì cần phải:",
+        options: [
+          "Tôn trọng tính tối cao của Hiến pháp và Luật",
+          "Đảm bảo tính thống nhất của pháp luật",
+          "Cả hai câu trên đều đúng",
+          "Cả hai câu trên đều sai"
+        ],
+        correct: 2,
+        exp: "Hiến pháp và Luật có hiệu lực pháp lý cao nhất, mọi văn bản dưới luật không được trái với Hiến pháp và Luật."
+      },
+      {
+        id: "b3_30",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Cấu thành của vi phạm pháp luật bao gồm:",
+        options: [
+          "Giả định, quy định, chế tài",
+          "Chủ thể, khách thể",
+          "Mặt chủ quan, mặt khách quan",
+          "Cả b và c (Chủ thể, khách thể, mặt chủ quan, mặt khách quan)"
+        ],
+        correct: 3,
+        exp: "Cấu thành vi phạm pháp luật gồm 4 yếu tố ở câu b và c. (Giả định, quy định, chế tài là cơ cấu của quy phạm pháp luật)."
+      },
+      {
+        id: "b3_31",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Trong bộ máy nhà nước XHCN Việt Nam có sự:",
+        options: [
+          "Phân quyền (tam quyền phân lập)",
+          "Phân công, phân nhiệm (thống nhất quyền lực, có phân công, phối hợp, kiểm soát)",
+          "Phân công lao động",
+          "Tất cả đều đúng"
+        ],
+        correct: 1,
+        exp: "Bộ máy nhà nước XHCN tổ chức theo nguyên tắc tập quyền XHCN: quyền lực nhà nước là thống nhất, có sự phân công, phối hợp và kiểm soát."
+      },
+      {
+        id: "b3_32",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "“Pháp luật là hệ thống quy tắc xử sự mang tính ..... do ....... ban hành và bảo đảm thực hiện, thể hiện ..... của giai cấp thống trị và phụ thuộc vào các điều kiện ......, là nhân tố điều chỉnh các quan hệ xã hội”.",
+        options: [
+          "Bắt buộc – quốc hội – ý chí – chính trị",
+          "Bắt buộc chung - nhà nước – lý tưởng - chính trị",
+          "Bắt buộc - quốc hội – lý tưởng – kinh tế xã hội",
+          "Bắt buộc chung - nhà nước - ý chí – kinh tế xã hội"
+        ],
+        correct: 3,
+        exp: "Định nghĩa chuẩn về pháp luật: Bắt buộc chung - Nhà nước - Ý chí - Điều kiện kinh tế xã hội."
+      },
+      {
+        id: "b3_33",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Trong lịch sử loài người đã có mấy hình thức pháp luật, đó là:",
+        options: [
+          "4 – tập quán pháp, tiền lệ pháp, điều lệ pháp và văn bản quy phạm pháp luật",
+          "3 - tập quán pháp, tiền lệ pháp (án lệ), văn bản quy phạm pháp luật",
+          "2 - tập quán pháp và văn bản quy phạm pháp luật",
+          "1 - văn bản quy phạm pháp luật"
+        ],
+        correct: 1,
+        exp: "Có 3 hình thức pháp luật cơ bản trong lịch sử: Tập quán pháp, Tiền lệ pháp và Văn bản quy phạm pháp luật."
+      },
+      {
+        id: "b3_34",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Quy phạm pháp luật là quy tắc xử sự mang tính ..... do ..... ban hành và bảo đảm thực hiện, thể hiện ý chí và bảo vệ lợi ích của giai cấp thống trị để điều chỉnh các ......",
+        options: [
+          "Bắt buộc chung - nhà nước - quan hệ pháp luật",
+          "Bắt buộc – nhà nước - quan hệ xã hội",
+          "Bắt buộc chung - quốc hội – quan hệ xã hội",
+          "Bắt buộc chung - nhà nước - quan hệ xã hội"
+        ],
+        correct: 3,
+        exp: "Quy phạm pháp luật mang tính bắt buộc chung, do nhà nước ban hành để điều chỉnh các quan hệ xã hội."
+      },
+      {
+        id: "b3_35",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Chế tài có các loại cơ bản sau:",
+        options: [
+          "Chế tài hình sự và chế tài hành chính",
+          "Chế tài hình sự, chế tài hành chính và chế tài dân sự",
+          "Chế tài hình sự, chế tài hành chính, chế tài kỷ luật và chế tài dân sự",
+          "Chế tài hình sự, chế tài hành chính, chế tài kỷ luật, chế tài dân sự và chế tài bắt buộc"
+        ],
+        correct: 2,
+        exp: "Có 4 loại chế tài tương ứng với 4 loại trách nhiệm pháp lý: Hình sự, Hành chính, Dân sự và Kỷ luật."
+      },
+      {
+        id: "b3_36",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Tập quán pháp là:",
+        options: [
+          "Nhà nước thừa nhận một số tập quán lưu truyền trong xã hội, nâng lên thành quy tắc xử sự chung có tính bắt buộc",
+          "Biến đổi những thói quen hành xử của con người trong lịch sử thành pháp luật",
+          "Biến đổi những quy phạm tôn giáo thành quy phạm pháp luật",
+          "Cả a, b, c (theo đáp án đề cương: a hoặc d, chuẩn xác nhất là a)"
+        ],
+        correct: 0,
+        exp: "Tập quán pháp là hình thức nhà nước thừa nhận một số tập quán đã lưu truyền trong xã hội, phù hợp với lợi ích của giai cấp thống trị và nâng chúng lên thành pháp luật."
+      },
+      {
+        id: "b3_37",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Cơ quan thường trực của Quốc hội là:",
+        options: [
+          "Hội đồng dân tộc",
+          "Ủy ban Quốc hội",
+          "Ủy ban thường vụ Quốc hội",
+          "Cả a, b, c đều đúng"
+        ],
+        correct: 2,
+        exp: "Ủy ban Thường vụ Quốc hội là cơ quan thường trực của Quốc hội."
+      },
+      {
+        id: "b3_38",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Ông A vận chuyển gia cầm bị bệnh, bị cơ quan có thẩm quyền phát hiện và buộc phải tiêu hủy hết số gia cầm bị bệnh này. Đây là biện pháp chế tài:",
+        options: [
+          "Dân sự",
+          "Hình sự",
+          "Hành chính",
+          "Kỷ luật"
+        ],
+        correct: 2,
+        exp: "Buộc tiêu hủy vật phẩm gây hại dịch bệnh là biện pháp chế tài hành chính."
+      },
+      {
+        id: "b3_39",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "“Người nào quảng cáo gian dối về hàng hóa, dịch vụ gây hậu quả nghiêm trọng đã bị xử phạt hành chính về hành vi này hoặc đã bị kết án về tội này, chưa được xóa án tích mà còn vi phạm thì bị phạt tiền...”. Bộ phận giả định là:",
+        options: [
+          "Người nào quảng cáo gian dối về hàng hóa, dịch vụ",
+          "Người nào quảng cáo gian dối về hàng hóa, dịch vụ gây hậu quả nghiêm trọng",
+          "Người nào quảng cáo gian dối về hàng hóa, dịch vụ gây hậu quả nghiêm trọng đã bị xử phạt hành chính",
+          "Người nào quảng cáo gian dối về hàng hóa, dịch vụ gây hậu quả nghiêm trọng đã bị xử phạt hành chính về hành vi này hoặc đã bị kết án về tội này, chưa được xóa án tích mà còn vi phạm"
+        ],
+        correct: 3,
+        exp: "Toàn bộ phần nêu rõ chủ thể và các điều kiện, tình tiết vi phạm trước chữ 'thì bị phạt...' là bộ phận Giả định."
+      },
+      {
+        id: "b3_40",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Tư cách thể nhân (cá nhân) không được công nhận cho:",
+        options: [
+          "Những người hiện diện trên lãnh thổ Việt Nam nhưng không mang quốc tịch Việt Nam",
+          "Người chưa trưởng thành",
+          "Người mắc bệnh Down",
+          "Tất cả đều sai (mọi con người sinh ra đều có tư cách thể nhân)"
+        ],
+        correct: 3,
+        exp: "Mọi cá nhân (con người) sinh ra đều là thể nhân và có năng lực pháp luật như nhau, không phân biệt quốc tịch, độ tuổi hay bệnh tật."
+      },
+      {
+        id: "b3_41",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Năng lực của chủ thể bao gồm:",
+        options: [
+          "Năng lực pháp luật và năng lực hành vi",
+          "Năng lực pháp luật và năng lực công dân",
+          "Năng lực hành vi và năng lực nhận thức",
+          "Năng lực pháp luật và năng lực nhận thức"
+        ],
+        correct: 0,
+        exp: "Năng lực chủ thể = Năng lực pháp luật + Năng lực hành vi."
+      },
+      {
+        id: "b3_42",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Chủ tịch nước CHXHCN Việt Nam có quyền:",
+        options: [
+          "Bầu, miễn nhiệm, bãi nhiệm Thủ tướng",
+          "Đề nghị Quốc hội bầu, miễn nhiệm, bãi nhiệm Phó Chủ tịch nước, Thủ tướng Chính phủ, Chánh án TAND tối cao, Viện trưởng VKSND tối cao (hoặc bổ nhiệm Phó Thủ tướng, Bộ trưởng căn cứ nghị quyết Quốc hội)",
+          "Bầu, miễn nhiệm, bãi nhiệm Viện trưởng VKSND tối cao",
+          "Tự mình bầu các Bộ trưởng"
+        ],
+        correct: 1,
+        exp: "Quốc hội mới là cơ quan có quyền bầu, miễn nhiệm, bãi nhiệm các chức danh này; Chủ tịch nước có quyền đề nghị Quốc hội bầu/miễn nhiệm/bãi nhiệm và ra quyết định bổ nhiệm/miễn nhiệm căn cứ vào Nghị quyết của Quốc hội."
+      },
+      {
+        id: "b3_43",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Một công ty xả chất thải ra sông làm cá chết hàng loạt, gây ô nhiễm nặng môi trường. Trách nhiệm pháp lý áp dụng đối với công ty này là:",
+        options: [
+          "Chỉ trách nhiệm hành chính",
+          "Chỉ trách nhiệm hình sự",
+          "Trách nhiệm hành chính và trách nhiệm dân sự (bồi thường thiệt hại cho người nuôi cá/môi trường)",
+          "Trách nhiệm kỷ luật"
+        ],
+        correct: 2,
+        exp: "Theo đáp án đề cương: Công ty bị xử phạt vi phạm hành chính về môi trường và phải chịu trách nhiệm dân sự bồi thường thiệt hại cho các hộ nuôi cá."
+      },
+      {
+        id: "b3_44",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Chọn nhận định SAI:",
+        options: [
+          "Phó Thủ tướng không nhất thiết phải là Đại biểu Quốc hội",
+          "Năng lực pháp luật xuất hiện từ khi con người được sinh ra",
+          "Năng lực lao động xuất hiện từ khi công dân đủ 16 tuổi (theo BLLĐ hiện hành là đủ 15 tuổi)",
+          "Năng lực pháp luật là tiền đề của năng lực hành vi"
+        ],
+        correct: 2,
+        exp: "Theo Bộ luật Lao động, người lao động là người từ đủ 15 tuổi trở lên (trừ một số trường hợp đặc biệt dưới 15 tuổi), nên nói xuất hiện từ đủ 16 tuổi là sai."
+      },
+      {
+        id: "b3_45",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Trong quan hệ mua bán nhà, khách thể là:",
+        options: [
+          "Quyền sở hữu căn nhà của người mua",
+          "Quyền sở hữu số tiền của người bán",
+          "Căn nhà, số tiền",
+          "Cả a và b đúng (theo đáp án đề cương câu 25 trang 23: c hoặc d, chuẩn xác là lợi ích vật chất: căn nhà và số tiền)"
+        ],
+        correct: 2,
+        exp: "Khách thể là lợi ích vật chất mà các bên hướng tới khi tham gia quan hệ mua bán: Căn nhà và số tiền."
+      },
+      {
+        id: "b3_46",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Loại quy định thường gặp trong pháp luật hành chính là:",
+        options: [
+          "Quy định dứt khoát",
+          "Quy định tùy nghi",
+          "Quy định giao quyền",
+          "Tất cả đều sai"
+        ],
+        correct: 0,
+        exp: "Pháp luật hành chính điều chỉnh quan hệ quản lý nhà nước mang tính mệnh lệnh - phục tùng nên chủ yếu sử dụng quy định dứt khoát (nêu rõ một cách xử sự bắt buộc)."
+      },
+      {
+        id: "b3_47",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Các hình thức thực hiện pháp luật bao gồm:",
+        options: [
+          "Tuân thủ pháp luật và thực thi pháp luật",
+          "Tuân thủ pháp luật và áp dụng pháp luật",
+          "Tuân thủ pháp luật, thi hành pháp luật, sử dụng pháp luật và áp dụng pháp luật",
+          "Chỉ có áp dụng pháp luật"
+        ],
+        correct: 2,
+        exp: "Có 4 hình thức thực hiện pháp luật: Tuân thủ pháp luật, Thi hành pháp luật, Sử dụng pháp luật và Áp dụng pháp luật."
+      },
+      {
+        id: "b3_48",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Quyền nào sau đây của Chủ tịch nước là quyền trong lĩnh vực tư pháp?",
+        options: [
+          "Công bố Luật, Pháp lệnh",
+          "Thực hiện các chuyến công du ngoại giao",
+          "Tuyên bố tình trạng chiến tranh",
+          "Quyền ân xá (quyết định đặc xá, ân giảm án tử hình)"
+        ],
+        correct: 3,
+        exp: "Quyền ân xá (ân giảm án tử hình) và quyết định đặc xá là thẩm quyền của Chủ tịch nước liên quan đến lĩnh vực tư pháp."
+      },
+      {
+        id: "b3_49",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Quyền công tố trước tòa của Viện kiểm sát là:",
+        options: [
+          "Quyền truy tố cá nhân, tổ chức phạm tội ra trước pháp luật (Tòa án)",
+          "Quyền khiếu nại tố cáo của công dân",
+          "Quyền ra bản án kết tội",
+          "Cả a, b, c"
+        ],
+        correct: 0,
+        exp: "Thực hành quyền công tố là hoạt động của Viện kiểm sát nhân dân nhân danh Nhà nước truy tố người phạm tội ra trước Tòa án và bảo vệ sự buộc tội tại phiên tòa."
+      },
+      {
+        id: "b3_50",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Đảng Cộng sản Việt Nam lãnh đạo nhà nước thông qua:",
+        options: [
+          "Đường lối, chủ trương, chính sách của Đảng trong từng thời kỳ",
+          "Tổ chức Đảng và đảng viên trong các cơ quan nhà nước",
+          "Đào tạo, bồi dưỡng và giới thiệu những Đảng viên ưu tú vào cơ quan nhà nước",
+          "Cả a, b, c"
+        ],
+        correct: 3,
+        exp: "Đảng lãnh đạo Nhà nước bằng cương lĩnh, đường lối, chủ trương, công tác cán bộ, tổ chức Đảng và kiểm tra giám sát."
+      },
+      {
+        id: "b3_51",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Hội thẩm nhân dân khi tham gia xét xử sơ thẩm có quyền:",
+        options: [
+          "Tham gia xét hỏi người tham gia tố tụng",
+          "Tham gia bàn luận với thẩm phán về phương hướng xét xử",
+          "Biểu quyết khi nghị án (ngang quyền với Thẩm phán)",
+          "Cả a, b, c"
+        ],
+        correct: 3,
+        exp: "Khi xét xử, Hội thẩm nhân dân độc lập, chỉ tuân theo pháp luật và ngang quyền với Thẩm phán trong việc xét hỏi và nghị án."
+      },
+      {
+        id: "b3_52",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Cơ quan nhà nước nào sau đây là cơ quan giữ vững an ninh chính trị, trật tự an toàn xã hội của nhà nước ta?",
+        options: [
+          "Bộ Quốc phòng",
+          "Bộ Ngoại giao",
+          "Bộ Công an",
+          "Cả a, b, c"
+        ],
+        correct: 2,
+        exp: "Bộ Công an là cơ quan tham mưu và trực tiếp thực hiện nhiệm vụ bảo vệ an ninh quốc gia, giữ gìn trật tự, an toàn xã hội."
+      },
+      {
+        id: "b3_53",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Cơ sở truy cứu trách nhiệm pháp lý là:",
+        options: [
+          "Nhân chứng",
+          "Vật chứng",
+          "Vi phạm pháp luật (hành vi vi phạm pháp luật có đủ 4 yếu tố cấu thành)",
+          "a và b đúng"
+        ],
+        correct: 2,
+        exp: "Vi phạm pháp luật là cơ sở thực tế duy nhất để truy cứu trách nhiệm pháp lý."
+      },
+      {
+        id: "b3_54",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Quốc hội nước CHXHCN Việt Nam có nhiệm kỳ mấy năm?",
+        options: [
+          "4 năm",
+          "5 năm",
+          "6 năm",
+          "Tất cả đều sai"
+        ],
+        correct: 1,
+        exp: "Nhiệm kỳ của mỗi khóa Quốc hội là 5 năm."
+      },
+      {
+        id: "b3_55",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Quyền bình đẳng, quyền tự do tín ngưỡng là:",
+        options: [
+          "Quyền chính trị",
+          "Quyền tài sản",
+          "Quyền nhân thân (quyền con người, quyền cơ bản của công dân)",
+          "Quyền đối nhân"
+        ],
+        correct: 2,
+        exp: "Quyền bình đẳng, quyền tự do tín ngưỡng gắn liền với mỗi cá nhân, thuộc nhóm quyền nhân thân."
+      },
+      {
+        id: "b3_56",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Việc sửa đổi, bổ sung Hiến pháp phải có ít nhất bao nhiêu đại biểu Quốc hội biểu quyết tán thành?",
+        options: [
+          "Ít nhất 1/2 tổng số đại biểu tán thành",
+          "Ít nhất 2/3 tổng số đại biểu Quốc hội biểu quyết tán thành",
+          "Ít nhất 3/4 tổng số đại biểu tán thành",
+          "Tất cả đều sai"
+        ],
+        correct: 1,
+        exp: "Theo Điều 120 Hiến pháp 2013, Hiến pháp được thông qua khi có ít nhất 2/3 tổng số đại biểu Quốc hội biểu quyết tán thành."
+      },
+      {
+        id: "b3_57",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Thỏa ước lao động tập thể là thỏa thuận ...... giữa tập thể người lao động với người sử dụng lao động về điều kiện lao động và sử dụng lao động:",
+        options: [
+          "Bằng văn bản",
+          "Bằng miệng",
+          "Cả a và b đều đúng",
+          "Cả a và b đều sai"
+        ],
+        correct: 0,
+        exp: "Thỏa ước lao động tập thể bắt buộc phải được lập thành văn bản."
+      },
+      {
+        id: "b3_58",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Đối tượng điều chỉnh của luật dân sự là:",
+        options: [
+          "Các quan hệ vật chất",
+          "Các quan hệ tài sản",
+          "Các quan hệ nhân thân phi tài sản",
+          "Cả câu b và c (Các quan hệ tài sản và quan hệ nhân thân)"
+        ],
+        correct: 3,
+        exp: "Luật dân sự điều chỉnh hai nhóm quan hệ lớn là quan hệ tài sản và quan hệ nhân thân."
+      },
+      {
+        id: "b3_59",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Trường hợp nào sau đây là hành vi vi phạm pháp luật?",
+        options: [
+          "Một người tâm thần thực hiện hành vi giết người (không có năng lực trách nhiệm pháp lý)",
+          "Một người 14 tuổi điều khiển xe máy không bằng lái (chưa đủ tuổi chịu TNHS/hành chính về lỗi này)",
+          "Một người thuê mướn trẻ em dưới 15 tuổi làm việc trái quy định pháp luật",
+          "Cả a, b và c"
+        ],
+        correct: 2,
+        exp: "Vi phạm pháp luật phải do chủ thể có năng lực trách nhiệm pháp lý thực hiện. Người tâm thần mất năng lực nhận thức nên không cấu thành VPPL; người sử dụng lao động thuê mướn trẻ em trái phép là hành vi vi phạm pháp luật."
+      },
+      {
+        id: "b3_60",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "A là người lái đò đã già yếu. Ngày mưa lũ ông đánh liều đưa lũ trẻ qua sông đi học, sóng to làm lật đò chết nhiều học sinh. Hành vi khách quan trong cấu thành VPPL của ông A là:",
+        options: [
+          "Đưa người sang sông trong điều kiện mưa lũ không đảm bảo an toàn",
+          "Chở quá tải",
+          "Hành vi góp phần dẫn đến cái chết của những đứa trẻ",
+          "Cả a, b, c (theo đáp án đề cương: a)"
+        ],
+        correct: 0,
+        exp: "Hành vi trái pháp luật (hành vi khách quan) trực tiếp dẫn đến hậu quả là hành vi đưa người qua sông bằng đò trong điều kiện mưa lũ nguy hiểm."
+      },
+      {
+        id: "b3_61",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Điều kiện về năng lực của người lập di chúc hợp pháp là:",
+        options: [
+          "Minh mẫn, sáng suốt vào thời điểm lập di chúc; không bị lừa dối, đe dọa, cưỡng ép",
+          "Có tài sản riêng hợp pháp",
+          "Đủ 18 tuổi trở lên (hoặc từ đủ 15 đến chưa đủ 18 tuổi nếu được cha mẹ/người giám hộ đồng ý)",
+          "Cả a, b, c"
+        ],
+        correct: 3,
+        exp: "Người lập di chúc phải đủ tuổi luật định, minh mẫn sáng suốt khi lập di chúc và định đoạt tài sản hợp pháp của mình."
+      },
+      {
+        id: "b3_62",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Văn bản nào sau đây kết thúc quá trình điều tra vụ án hình sự?",
+        options: [
+          "Quyết định khởi tố bị can",
+          "Quyết định đưa vụ án ra xét xử",
+          "Bản kết luận điều tra (của Cơ quan điều tra)",
+          "Bản cáo trạng (của Viện kiểm sát)"
+        ],
+        correct: 2,
+        exp: "Khi kết thúc điều tra, Cơ quan điều tra ra Bản kết luận điều tra (đề nghị truy tố hoặc đình chỉ điều tra)."
+      },
+      {
+        id: "b3_63",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Hệ thống chính trị ở Việt Nam hiện nay gồm:",
+        options: [
+          "Đảng Cộng sản - Đoàn Thanh niên - Mặt trận Tổ quốc",
+          "Đảng Cộng sản – Nhà nước – Mặt trận Tổ quốc",
+          "Đảng Cộng sản Việt Nam – Nhà nước CHXHCN Việt Nam – Mặt trận Tổ quốc Việt Nam và các tổ chức chính trị - xã hội",
+          "Đảng Cộng sản và các đoàn thể chính trị xã hội"
+        ],
+        correct: 2,
+        exp: "Hệ thống chính trị Việt Nam gồm 3 bộ phận cấu thành: Đảng Cộng sản Việt Nam, Nhà nước CHXHCN Việt Nam và Mặt trận Tổ quốc Việt Nam cùng các đoàn thể chính trị - xã hội."
+      },
+      {
+        id: "b3_64",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Hành vi vi phạm pháp luật KHÔNG thể là:",
+        options: [
+          "Một lời nói (ví dụ: vu khống, đe dọa giết người)",
+          "Một tư tưởng xấu xa (chưa biểu hiện thành hành vi thực tế ra bên ngoài)",
+          "Một bất tác vi (không hành động, ví dụ: không cứu giúp người đang ở tình trạng nguy hiểm)",
+          "Cả a, b và c"
+        ],
+        correct: 1,
+        exp: "Pháp luật chỉ điều chỉnh hành vi cụ thể của con người (hành động hoặc không hành động), không truy cứu suy nghĩ hay tư tưởng thuần túy chưa bộc lộ thành hành vi."
+      },
+      {
+        id: "b3_65",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Cấp xét xử nào là cao nhất trong tố tụng tư pháp nước ta (chế độ xét xử 2 cấp)?",
+        options: [
+          "Giám đốc thẩm",
+          "Tái thẩm",
+          "Phúc thẩm (hệ thống xét xử gồm 2 cấp: Sơ thẩm và Phúc thẩm)",
+          "Không có cấp cao nhất"
+        ],
+        correct: 2,
+        exp: "Tòa án thực hiện chế độ xét xử sơ thẩm, phúc thẩm. Bản án phúc thẩm có hiệu lực pháp luật ngay. Giám đốc thẩm và tái thẩm là thủ tục xét lại bản án đã có hiệu lực pháp luật, không phải một cấp xét xử."
+      },
+      {
+        id: "b3_66",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Nhà nước là một bộ máy ....... do ....... lập ra để duy trì việc thống trị về kinh tế, chính trị, tư tưởng đối với .......",
+        options: [
+          "Quản lý - giai cấp thống trị - toàn xã hội",
+          "Quản lý - giai cấp thống trị – một bộ phận người trong xã hội",
+          "Quyền lực - giai cấp thống trị – một bộ phận người trong xã hội",
+          "Quyền lực - giai cấp thống trị - toàn xã hội"
+        ],
+        correct: 3,
+        exp: "Nhà nước là một bộ máy quyền lực đặc biệt do giai cấp thống trị lập ra để duy trì sự thống trị đối với toàn xã hội."
+      },
+      {
+        id: "b3_67",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Một người dùng súng bắn đạn hơi vào rừng săn thú. Trong lúc sơ suất đã bắn nhầm một nhân viên kiểm lâm. Mặt chủ quan trong vi phạm pháp luật này là:",
+        options: [
+          "Lỗi cố ý gián tiếp",
+          "Lỗi vô ý vì quá tự tin",
+          "Lỗi vô ý do cẩu thả",
+          "Lỗi cố ý trực tiếp"
+        ],
+        correct: 2,
+        exp: "Người đi săn do sơ suất, cẩu thả không quan sát kỹ nên không thấy trước việc bắn nhầm người mặc dù cần phải thấy trước → Lỗi vô ý do cẩu thả."
+      },
+      {
+        id: "b3_68",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Việc UBND TP. Hà Nội ra quyết định yêu cầu quận Hoàng Mai tổ chức lấy ý kiến nhân dân về việc mở rộng địa giới hành chính là hình thức thực hiện pháp luật nào?",
+        options: [
+          "Tuân thủ pháp luật",
+          "Thi hành pháp luật",
+          "Sử dụng pháp luật",
+          "Áp dụng pháp luật"
+        ],
+        correct: 3,
+        exp: "Cơ quan nhà nước có thẩm quyền (UBND) ban hành quyết định hành chính cá biệt để tổ chức thực hiện quy định pháp luật là hình thức Áp dụng pháp luật."
+      },
+      {
+        id: "b3_69",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Phương pháp điều chỉnh đặc trưng của ngành luật hình sự là:",
+        options: [
+          "Thương lượng",
+          "Bình đẳng, thỏa thuận",
+          "Quyền uy (mệnh lệnh - phục tùng)",
+          "Thỏa thuận, thương lượng"
+        ],
+        correct: 2,
+        exp: "Luật hình sự sử dụng phương pháp quyền uy - phục tùng giữa Nhà nước và người phạm tội."
+      },
+      {
+        id: "b3_70",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "A từng có tiền án về tội cướp giật tài sản (chưa được xóa án tích), A ăn trộm của B con gà trị giá 50.000đ. Vậy A phải chịu loại trách nhiệm pháp lý nào?",
+        options: [
+          "Hành chính",
+          "Dân sự",
+          "Hình sự (vì đã bị kết án về tội chiếm đoạt tài sản, chưa xóa án tích mà còn vi phạm)",
+          "Kỷ luật"
+        ],
+        correct: 2,
+        exp: "Theo Điều 173 BLHS, trộm cắp tài sản dưới 2 triệu đồng nhưng đã bị kết án về tội này hoặc một trong các tội chiếm đoạt tài sản (như cướp giật) chưa được xóa án tích mà còn vi phạm thì vẫn cấu thành tội Trộm cắp tài sản (TNHS)."
+      },
+      {
+        id: "b3_71",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Quan hệ về bảo hiểm xã hội bắt buộc là đối tượng điều chỉnh của:",
+        options: [
+          "Ngành Luật Lao động (và Luật An sinh xã hội)",
+          "Ngành luật hành chính",
+          "Ngành luật dân sự",
+          "Ngành luật kinh tế"
+        ],
+        correct: 0,
+        exp: "Quan hệ bảo hiểm xã hội gắn liền với quan hệ lao động, thuộc đối tượng điều chỉnh của ngành Luật Lao động."
+      },
+      {
+        id: "b3_72",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Hình thức pháp luật xuất hiện sớm nhất vì được sử dụng nhiều trong các nhà nước chủ nô và nhà nước phong kiến là:",
+        options: [
+          "Tiền lệ pháp",
+          "Điều lệ pháp",
+          "Tập quán pháp",
+          "Văn bản quy phạm pháp luật"
+        ],
+        correct: 2,
+        exp: "Tập quán pháp là hình thức pháp luật xuất hiện sớm nhất trong lịch sử."
+      },
+      {
+        id: "b3_73",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Chủ quán lẩu vì tiết kiệm chi phí đã sử dụng bình gas mini cũ không đảm bảo an toàn, bình gas phát nổ gây bỏng nặng cho thực khách. Lỗi và trách nhiệm pháp lý của chủ quán là:",
+        options: [
+          "Lỗi cố ý trực tiếp — Trách nhiệm hành chính",
+          "Lỗi vô ý do cẩu thả (hoặc quá tự tin) — Trách nhiệm hình sự và trách nhiệm dân sự",
+          "Không có lỗi — Trách nhiệm dân sự",
+          "Lỗi cố ý gián tiếp — Chỉ trách nhiệm hành chính"
+        ],
+        correct: 1,
+        exp: "Chủ quán sử dụng bình gas không an toàn gây thương tích nặng cho khách (lỗi vô ý), phải chịu trách nhiệm hình sự (vô ý gây thương tích) và trách nhiệm dân sự (bồi thường)."
+      },
+      {
+        id: "b3_74",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Đối tượng của nghĩa vụ dân sự trong luật dân sự là:",
+        options: [
+          "Tài sản",
+          "Công việc phải làm",
+          "Công việc không được làm",
+          "Cả ba câu trên đều đúng"
+        ],
+        correct: 3,
+        exp: "Theo Điều 276 BLDS 2015, đối tượng của nghĩa vụ là tài sản, công việc phải thực hiện hoặc không được thực hiện."
+      },
+      {
+        id: "b3_75",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Hệ thống pháp luật bao gồm hai mặt cấu thành:",
+        options: [
+          "Hệ thống cấu trúc của pháp luật (bên trong) và hệ thống văn bản quy phạm pháp luật (hình thức bên ngoài)",
+          "Quy phạm pháp luật, chế định pháp luật và ngành luật",
+          "Tập hợp hóa và pháp điển hóa",
+          "Tất cả đều sai"
+        ],
+        correct: 0,
+        exp: "Hệ thống pháp luật được hợp thành bởi hệ thống cấu trúc bên trong (QPPL, chế định, ngành luật) và hệ thống văn bản quy phạm pháp luật bên ngoài."
+      },
+      {
+        id: "b3_76",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Vai trò của thuế đối với nhà nước và xã hội là:",
+        options: [
+          "Điều tiết vĩ mô nền kinh tế",
+          "Hướng dẫn sản xuất và tiêu dùng",
+          "Nguồn thu chủ yếu của ngân sách nhà nước",
+          "Cả a, b và c"
+        ],
+        correct: 3,
+        exp: "Thuế là nguồn thu chủ yếu của ngân sách nhà nước, đồng thời là công cụ điều tiết kinh tế và hướng dẫn tiêu dùng."
+      },
+      {
+        id: "b3_77",
+        part: "Bộ 3: Tổng hợp 72 câu",
+        q: "Quốc hội có quyền nào sau đây?",
+        options: [
+          "Truy tố cá nhân, tổ chức ra trước pháp luật (thuộc Viện kiểm sát)",
+          "Công bố Luật, pháp lệnh (thuộc Chủ tịch nước)",
+          "Làm Hiến pháp và sửa đổi Hiến pháp; làm luật và sửa đổi luật (ban hành VBQPPL)",
+          "Cả a, b và c"
+        ],
+        correct: 2,
+        exp: "Quốc hội thực hiện quyền lập hiến và quyền lập pháp (ban hành Hiến pháp, Luật, Nghị quyết)."
+      }
+    ];
+
+    // =========================================================================
+    // 2. STATE MANAGEMENT & LOCAL STORAGE PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'pldc_liquid_glass_state_v1';
+
+    let state = {
+      activeTab: 'quiz', // 'quiz' | 'exam50' | 'fill' | 'cases'
+      theme: 'dark',
+      
+      // Practice Quiz State ("Chọn tới khi đúng")
+      quizFilter: 'ALL', // 'ALL' | 'Bộ 1: Đề thi các năm trước' | 'Bộ 2: TN Bổ sung' | 'Bộ 3: Tổng hợp 72 câu' | 'WRONG_ONLY'
+      quizIndex: 0,
+      shuffleOptions: false,
+      // Map questionId -> { wrongAttempts: number[], solved: boolean, firstTryCorrect: boolean, optionOrder: number[] }
+      quizProgress: {},
+
+      // Exam 50 Mode State
+      exam: {
+        active: false,
+        submitted: false,
+        questions: [], // Array of 50 question objects with shuffled options
+        answers: {}, // index (0..49) -> selectedOptionIndex
+        flagged: {}, // index (0..49) -> boolean
+        currentIndex: 0,
+        timeLeft: 45 * 60, // 45 minutes in seconds
+        useTimer: true,
+        reviewFilter: 'ALL' // 'ALL' | 'WRONG' | 'CORRECT'
+      },
+
+      // Fill-in-the-blank State
+      fillIndex: 0,
+      fillSolved: {}, // id -> boolean
+      fillInput: '',
+
+      // Case Studies State
+      caseIndex: 0,
+      caseProgress: {} // id -> { faultWrong: [], faultSolved: false, liabWrong: [], liabSolved: false }
+    };
+
+    let examTimerInterval = null;
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state.theme = parsed.theme || 'dark';
+          state.quizProgress = parsed.quizProgress || {};
+          state.fillSolved = parsed.fillSolved || {};
+          state.caseProgress = parsed.caseProgress || {};
+          state.quizFilter = parsed.quizFilter || 'ALL';
+          state.quizIndex = parsed.quizIndex || 0;
+        }
+      } catch (e) {
+        console.warn('Could not load saved state:', e);
+      }
+      applyTheme(state.theme);
+    }
+
+    function saveState() {
+      try {
+        const toSave = {
+          theme: state.theme,
+          quizProgress: state.quizProgress,
+          fillSolved: state.fillSolved,
+          caseProgress: state.caseProgress,
+          quizFilter: state.quizFilter,
+          quizIndex: state.quizIndex
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+        updateMasteryIndicator();
+      } catch (e) {
+        console.warn('Could not save state:', e);
+      }
+    }
+
+    // =========================================================================
+    // 3. THEME & NAVIGATION HELPERS
+    // =========================================================================
+    function applyTheme(theme) {
+      const html = document.documentElement;
+      const icon = document.getElementById('theme-icon');
+      if (theme === 'dark') {
+        html.classList.add('dark');
+        if (icon) icon.setAttribute('data-lucide', 'sun');
+      } else {
+        html.classList.remove('dark');
+        if (icon) icon.setAttribute('data-lucide', 'moon');
+      }
+      lucide.createIcons();
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(state.theme);
+      saveState();
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      updateNavTabs();
+      renderWorkspace();
+    }
+
+    function updateNavTabs() {
+      const tabs = ['quiz', 'exam50', 'fill', 'cases'];
+      tabs.forEach(t => {
+        const el = document.getElementById(`tab-${t}`);
+        if (!el) return;
+        if (state.activeTab === t) {
+          el.className = 'nav-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer liquid-btn-primary text-white shadow-md';
+        } else {
+          el.className = 'nav-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all cursor-pointer text-slate-600 dark:text-slate-300 hover:bg-white/40 dark:hover:bg-white/10';
+        }
+      });
+    }
+
+    function updateMasteryIndicator() {
+      const countEl = document.getElementById('count-quiz');
+      if (countEl) countEl.textContent = QUIZ_BANK.length;
+    }
+
+    function triggerCelebration() {
+      if (typeof confetti === 'function') {
+        confetti({
+          particleCount: 45,
+          spread: 60,
+          origin: { y: 0.72 },
+          colors: ['#38bdf8', '#818cf8', '#34d399', '#f472b6']
+        });
+      }
+    }
+
+    // =========================================================================
+    // 4. RENDER ROUTER
+    // =========================================================================
+    function renderWorkspace() {
+      const workspace = document.getElementById('workspace');
+      if (!workspace) return;
+
+      if (state.activeTab === 'quiz') {
+        renderPracticeQuiz(workspace);
+      } else if (state.activeTab === 'exam50') {
+        renderExam50(workspace);
+      } else if (state.activeTab === 'fill') {
+        renderFillBlanks(workspace);
+      } else if (state.activeTab === 'cases') {
+        renderCaseStudies(workspace);
+      }
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 5. MODULE A: TRẮC NGHIỆM "CHỌN TỚI KHI CÓ ĐÁP ÁN ĐÚNG"
+    // =========================================================================
+    function getFilteredQuizList() {
+      if (state.quizFilter === 'ALL') return QUIZ_BANK;
+      if (state.quizFilter === 'WRONG_ONLY') {
+        return QUIZ_BANK.filter(q => {
+          const p = state.quizProgress[q.id];
+          return p && p.wrongAttempts && p.wrongAttempts.length > 0;
+        });
+      }
+      return QUIZ_BANK.filter(q => q.part === state.quizFilter);
+    }
+
+    function renderPracticeQuiz(container) {
+      const list = getFilteredQuizList();
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="liquid-glass rounded-3xl p-8 text-center animate-slide-up">
+            <div class="w-16 h-16 rounded-3xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto mb-4">
+              <i data-lucide="check-circle" class="w-8 h-8"></i>
+            </div>
+            <h2 class="text-xl font-bold mb-2">Tuyệt vời! Không có câu nào trong mục này</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">Bạn chưa làm sai câu nào hoặc danh sách lọc đang trống.</p>
+            <button onclick="setQuizFilter('ALL')" class="liquid-btn-primary text-white px-6 py-3 rounded-2xl text-sm font-semibold cursor-pointer">
+              Quay lại tất cả ${QUIZ_BANK.length} câu
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.quizIndex >= list.length) state.quizIndex = 0;
+      if (state.quizIndex < 0) state.quizIndex = list.length - 1;
+
+      const currentQ = list[state.quizIndex];
+      const prog = state.quizProgress[currentQ.id] || { wrongAttempts: [], solved: false };
+      const solvedCount = list.filter(item => state.quizProgress[item.id]?.solved).length;
+      const progressPct = Math.round((solvedCount / list.length) * 100);
+
+      const letters = ['A', 'B', 'C', 'D'];
+
+      container.innerHTML = `
+        <div class="space-y-4 animate-slide-up">
+          <!-- Filter & Progress Bar Card -->
+          <div class="liquid-glass rounded-3xl p-4 sm:p-5 flex flex-col gap-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${['ALL', 'Bộ 1: Đề thi các năm trước', 'Bộ 2: TN Bổ sung', 'Bộ 3: Tổng hợp 72 câu', 'WRONG_ONLY'].map(f => {
+                  const label = f === 'ALL' ? `Tất cả (${QUIZ_BANK.length})` :
+                                f === 'WRONG_ONLY' ? 'Câu từng chọn sai' : f;
+                  const active = state.quizFilter === f;
+                  return `
+                    <button onclick="setQuizFilter('${f}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                      active 
+                        ? 'bg-sky-500 text-white shadow-sm shadow-sky-500/40' 
+                        : 'bg-white/40 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-white/10'
+                    }">
+                      ${label}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <div class="flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <span>Đã chinh phục: <strong class="text-emerald-500 dark:text-emerald-400">${solvedCount}/${list.length}</strong> (${progressPct}%)</span>
+              </div>
+            </div>
+
+            <!-- Liquid Progress Track -->
+            <div class="w-full h-2.5 rounded-full bg-slate-300/40 dark:bg-white/10 overflow-hidden p-0.5">
+              <div class="h-full rounded-full bg-gradient-to-r from-sky-400 via-indigo-500 to-emerald-400 transition-all duration-500" style="width: ${progressPct}%"></div>
+            </div>
+          </div>
+
+          <!-- Question Card -->
+          <div id="quiz-card" class="liquid-glass-elevated rounded-3xl p-5 sm:p-8 relative overflow-hidden">
+            <!-- Top Meta -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+              <div class="flex items-center gap-2">
+                <span class="px-3 py-1 rounded-xl text-xs font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-400/25">
+                  Câu ${state.quizIndex + 1} / ${list.length}
+                </span>
+                <span class="px-3 py-1 rounded-xl text-xs font-medium bg-white/40 dark:bg-white/5 text-slate-500 dark:text-slate-400">
+                  ${currentQ.part}
+                </span>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 text-xs font-medium text-sky-600 dark:text-sky-300 bg-sky-500/10 px-3 py-1 rounded-xl border border-sky-400/20">
+                  <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
+                  Chế độ chọn tới khi đúng
+                </span>
+                ${prog.solved ? `
+                  <button onclick="resetSingleQuestion('${currentQ.id}')" title="Làm lại câu này" class="p-1.5 rounded-xl bg-white/30 dark:bg-white/10 hover:bg-white/50 text-slate-500 dark:text-slate-300 cursor-pointer">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+
+            <!-- Question Text -->
+            <h2 class="text-lg sm:text-xl font-bold leading-relaxed mb-6 text-slate-900 dark:text-white">
+              ${currentQ.q}
+            </h2>
+
+            <!-- Options Grid -->
+            <div class="space-y-3">
+              ${currentQ.options.map((opt, idx) => {
+                const isWrong = prog.wrongAttempts.includes(idx);
+                const isCorrect = prog.solved && idx === currentQ.correct;
+                const disabled = isWrong || prog.solved;
+
+                let stateClass = '';
+                let badgeClass = 'bg-slate-200/70 dark:bg-white/10 text-slate-700 dark:text-slate-200';
+                let statusIcon = '';
+
+                if (isWrong) {
+                  stateClass = 'is-wrong';
+                  badgeClass = 'bg-rose-500 text-white';
+                  statusIcon = `<span class="flex items-center gap-1 text-xs font-bold text-rose-500 dark:text-rose-400 shrink-0"><i data-lucide="x-circle" class="w-5 h-5"></i> Chưa đúng, chọn tiếp!</span>`;
+                } else if (isCorrect) {
+                  stateClass = 'is-correct animate-pop';
+                  badgeClass = 'bg-emerald-500 text-white';
+                  statusIcon = `<span class="flex items-center gap-1 text-xs font-bold text-emerald-600 dark:text-emerald-300 shrink-0"><i data-lucide="check-circle-2" class="w-5 h-5"></i> Chính xác!</span>`;
+                }
+
+                return `
+                  <button 
+                    id="opt-${idx}"
+                    onclick="handlePracticeSelect('${currentQ.id}', ${idx})"
+                    ${disabled ? 'disabled' : ''}
+                    class="liquid-option ${stateClass} w-full text-left p-4 rounded-2xl flex items-center justify-between gap-3 cursor-pointer"
+                  >
+                    <div class="flex items-start sm:items-center gap-3.5">
+                      <span class="w-8 h-8 rounded-xl ${badgeClass} font-bold text-sm flex items-center justify-center shrink-0 transition-colors">
+                        ${letters[idx]}
+                      </span>
+                      <span class="text-sm sm:text-base font-medium leading-snug">
+                        ${opt}
+                      </span>
+                    </div>
+                    ${statusIcon}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Feedback / Explanation Banner when Solved -->
+            ${prog.solved ? `
+              <div class="mt-6 p-4 sm:p-5 rounded-2xl bg-emerald-500/15 border border-emerald-400/40 animate-slide-up">
+                <div class="flex items-start gap-3">
+                  <div class="p-2 rounded-xl bg-emerald-500/20 text-emerald-500 dark:text-emerald-300 shrink-0 mt-0.5">
+                    <i data-lucide="lightbulb" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h4 class="text-sm font-bold text-emerald-700 dark:text-emerald-300 mb-1">
+                      Giải thích & Căn cứ pháp lý:
+                    </h4>
+                    <p class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+                      ${currentQ.exp}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ` : prog.wrongAttempts.length > 0 ? `
+              <div class="mt-5 p-3.5 rounded-2xl bg-rose-500/10 border border-rose-400/30 flex items-center gap-2.5 text-xs sm:text-sm text-rose-600 dark:text-rose-300 animate-pop">
+                <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                <span>Đáp án bạn vừa chọn chưa chính xác. Hãy phân tích lại và chọn đáp án khác cho đến khi đúng nhé!</span>
+              </div>
+            ` : ''}
+
+            <!-- Bottom Navigation Controls -->
+            <div class="mt-7 pt-5 border-t border-slate-300/30 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2">
+                <button onclick="prevPracticeQ()" class="liquid-option px-4 py-2.5 rounded-2xl text-sm font-semibold flex items-center gap-1.5 cursor-pointer">
+                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                  <span>Câu trước</span>
+                </button>
+                <button onclick="randomPracticeQ()" title="Nhảy tới 1 câu ngẫu nhiên" class="liquid-option px-3.5 py-2.5 rounded-2xl text-sm font-semibold flex items-center gap-1.5 cursor-pointer">
+                  <i data-lucide="shuffle" class="w-4 h-4"></i>
+                  <span class="hidden sm:inline">Ngẫu nhiên</span>
+                </button>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <!-- Jump to question input -->
+                <div class="flex items-center gap-1.5 bg-white/30 dark:bg-white/5 px-3 py-1.5 rounded-xl border border-white/20 text-xs">
+                  <span class="text-slate-500 dark:text-slate-400">Đến câu:</span>
+                  <input type="number" min="1" max="${list.length}" value="${state.quizIndex + 1}" onchange="jumpPracticeQ(this.value)" class="w-12 bg-transparent font-bold text-center outline-none" />
+                </div>
+
+                <button onclick="nextPracticeQ()" class="liquid-btn-primary text-white px-5 py-2.5 rounded-2xl text-sm font-bold flex items-center gap-1.5 cursor-pointer">
+                  <span>${prog.solved ? 'Câu tiếp theo' : 'Bỏ qua'}</span>
+                  <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handlePracticeSelect(qId, optIdx) {
+      const q = QUIZ_BANK.find(item => item.id === qId);
+      if (!q) return;
+
+      if (!state.quizProgress[qId]) {
+        state.quizProgress[qId] = { wrongAttempts: [], solved: false };
+      }
+      const prog = state.quizProgress[qId];
+      if (prog.solved || prog.wrongAttempts.includes(optIdx)) return;
+
+      if (optIdx === q.correct) {
+        prog.solved = true;
+        saveState();
+        renderWorkspace();
+        triggerCelebration();
+      } else {
+        prog.wrongAttempts.push(optIdx);
+        saveState();
+        renderWorkspace();
+        // Trigger shake animation on the wrong option button
+        const btn = document.getElementById(`opt-${optIdx}`);
+        if (btn) {
+          btn.classList.remove('animate-shake');
+          void btn.offsetWidth; // trigger reflow
+          btn.classList.add('animate-shake');
+        }
+      }
+    }
+
+    function setQuizFilter(filter) {
+      state.quizFilter = filter;
+      state.quizIndex = 0;
+      saveState();
+      renderWorkspace();
+    }
+
+    function nextPracticeQ() {
+      const list = getFilteredQuizList();
+      state.quizIndex = (state.quizIndex + 1) % list.length;
+      saveState();
+      renderWorkspace();
+    }
+
+    function prevPracticeQ() {
+      const list = getFilteredQuizList();
+      state.quizIndex = (state.quizIndex - 1 + list.length) % list.length;
+      saveState();
+      renderWorkspace();
+    }
+
+    function randomPracticeQ() {
+      const list = getFilteredQuizList();
+      if (list.length <= 1) return;
+      let nextIdx = state.quizIndex;
+      while (nextIdx === state.quizIndex) {
+        nextIdx = Math.floor(Math.random() * list.length);
+      }
+      state.quizIndex = nextIdx;
+      saveState();
+      renderWorkspace();
+    }
+
+    function jumpPracticeQ(val) {
+      const list = getFilteredQuizList();
+      const num = parseInt(val, 10);
+      if (!isNaN(num) && num >= 1 && num <= list.length) {
+        state.quizIndex = num - 1;
+        saveState();
+        renderWorkspace();
+      }
+    }
+
+    function resetSingleQuestion(qId) {
+      delete state.quizProgress[qId];
+      saveState();
+      renderWorkspace();
+    }
+
+    // =========================================================================
+    // 6. MODULE B: THI THỬ 50 CÂU NGẪU NHIÊN (EXAM MODE)
+    // =========================================================================
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startExam50(useTimer = true) {
+      // Pick 50 random questions from QUIZ_BANK
+      const shuffledBank = shuffleArray(QUIZ_BANK);
+      const selected50 = shuffledBank.slice(0, 50).map((q, i) => {
+        // Also shuffle options while tracking the correct answer
+        const indexedOpts = q.options.map((text, idx) => ({ text, isCorrect: idx === q.correct }));
+        const shuffledOpts = shuffleArray(indexedOpts);
+        return {
+          examNum: i + 1,
+          id: q.id,
+          part: q.part,
+          q: q.q,
+          options: shuffledOpts.map(o => o.text),
+          correct: shuffledOpts.findIndex(o => o.isCorrect),
+          exp: q.exp
+        };
+      });
+
+      state.exam = {
+        active: true,
+        submitted: false,
+        questions: selected50,
+        answers: {},
+        flagged: {},
+        currentIndex: 0,
+        timeLeft: 45 * 60,
+        useTimer: useTimer,
+        reviewFilter: 'ALL'
+      };
+
+      if (examTimerInterval) clearInterval(examTimerInterval);
+      if (useTimer) {
+        examTimerInterval = setInterval(() => {
+          if (!state.exam.active || state.exam.submitted) {
+            clearInterval(examTimerInterval);
+            return;
+          }
+          state.exam.timeLeft--;
+          const timerEl = document.getElementById('exam-timer-display');
+          if (timerEl) timerEl.textContent = formatTime(state.exam.timeLeft);
+          if (state.exam.timeLeft <= 0) {
+            clearInterval(examTimerInterval);
+            submitExam50(true);
+          }
+        }, 1000);
+      }
+
+      switchTab('exam50');
+    }
+
+    function formatTime(seconds) {
+      const m = Math.floor(Math.max(0, seconds) / 60);
+      const s = Math.max(0, seconds) % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function renderExam50(container) {
+      // Intro Screen if no active exam
+      if (!state.exam.active) {
+        container.innerHTML = `
+          <div class="liquid-glass-elevated rounded-3xl p-6 sm:p-10 text-center max-w-2xl mx-auto my-auto animate-slide-up">
+            <div class="w-20 h-20 rounded-3xl liquid-btn-primary text-white flex items-center justify-center mx-auto mb-6 shadow-xl animate-float">
+              <i data-lucide="file-check-2" class="w-10 h-10"></i>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold mb-3">Đề Thi Thử 50 Câu Ngẫu Nhiên</h2>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed mb-8">
+              Hệ thống sẽ bốc ngẫu nhiên <strong>50 câu hỏi</strong> từ toàn bộ ngân hàng ${QUIZ_BANK.length} câu trong tài liệu PLĐC và tự động xáo trộn thứ tự đáp án để rèn luyện phản xạ thi thật.
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6 text-left">
+              <div class="liquid-glass p-4 rounded-2xl">
+                <div class="flex items-center gap-2 text-sky-500 font-bold text-sm mb-1">
+                  <i data-lucide="timer" class="w-4 h-4"></i>
+                  <span>Chế độ Thi thật (45 phút)</span>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Áp lực thời gian chuẩn phòng thi, chấm điểm thang 10 sau khi nộp bài.</p>
+              </div>
+              <div class="liquid-glass p-4 rounded-2xl">
+                <div class="flex items-center gap-2 text-indigo-500 font-bold text-sm mb-1">
+                  <i data-lucide="infinity" class="w-4 h-4"></i>
+                  <span>Chế độ Tự do (Không giới hạn)</span>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Thoải mái suy luận từng câu, xem bảng điều hướng và giải thích chi tiết.</p>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+              <button onclick="startExam50(true)" class="w-full sm:w-auto liquid-btn-primary text-white font-bold px-7 py-3.5 rounded-2xl flex items-center justify-center gap-2 cursor-pointer">
+                <i data-lucide="play" class="w-4 h-4"></i>
+                <span>Bắt đầu thi (45 phút)</span>
+              </button>
+              <button onclick="startExam50(false)" class="w-full sm:w-auto liquid-option font-bold px-7 py-3.5 rounded-2xl flex items-center justify-center gap-2 cursor-pointer">
+                <i data-lucide="coffee" class="w-4 h-4"></i>
+                <span>Làm đề không tính giờ</span>
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // Result Dashboard if Exam is Submitted
+      if (state.exam.submitted) {
+        renderExamResult(container);
+        return;
+      }
+
+      // Active Exam UI
+      const q = state.exam.questions[state.exam.currentIndex];
+      const answeredCount = Object.keys(state.exam.answers).length;
+      const letters = ['A', 'B', 'C', 'D'];
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 animate-slide-up">
+          <!-- Left: Question Area (8 cols) -->
+          <div class="lg:col-span-8 flex flex-col gap-4">
+            <!-- Top Exam Status Bar -->
+            <div class="liquid-glass rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <span class="text-xs sm:text-sm font-bold text-sky-600 dark:text-sky-300">
+                  Đã làm: ${answeredCount}/50 câu
+                </span>
+                ${state.exam.useTimer ? `
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-400/30 font-mono text-xs sm:text-sm font-bold">
+                    <i data-lucide="clock" class="w-4 h-4"></i>
+                    <span id="exam-timer-display">${formatTime(state.exam.timeLeft)}</span>
+                  </span>
+                ` : ''}
+              </div>
+
+              <button onclick="confirmSubmitExam()" class="liquid-btn-primary text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                <span>Nộp bài & Chấm điểm</span>
+              </button>
+            </div>
+
+            <!-- Question Card -->
+            <div class="liquid-glass-elevated rounded-3xl p-5 sm:p-7 flex-1 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-4">
+                  <span class="px-3 py-1 rounded-xl text-xs font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-400/25">
+                    Câu ${state.exam.currentIndex + 1} / 50
+                  </span>
+
+                  <button onclick="toggleExamFlag(${state.exam.currentIndex})" class="px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+                    state.exam.flagged[state.exam.currentIndex]
+                      ? 'bg-amber-500 text-white shadow-sm'
+                      : 'bg-white/30 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-white/50'
+                  }">
+                    <i data-lucide="flag" class="w-3.5 h-3.5"></i>
+                    <span>${state.exam.flagged[state.exam.currentIndex] ? 'Đã đánh dấu xem lại' : 'Đánh dấu xem lại'}</span>
+                  </button>
+                </div>
+
+                <h2 class="text-lg sm:text-xl font-bold leading-relaxed mb-6">
+                  ${q.q}
+                </h2>
+
+                <div class="space-y-3">
+                  ${q.options.map((opt, idx) => {
+                    const isSelected = state.exam.answers[state.exam.currentIndex] === idx;
+                    return `
+                      <button onclick="selectExamAnswer(${state.exam.currentIndex}, ${idx})" class="liquid-option w-full text-left p-4 rounded-2xl flex items-center gap-3.5 cursor-pointer ${
+                        isSelected ? '!border-sky-400 !bg-sky-500/20 shadow-lg shadow-sky-500/15' : ''
+                      }">
+                        <span class="w-8 h-8 rounded-xl font-bold text-sm flex items-center justify-center shrink-0 transition-colors ${
+                          isSelected ? 'bg-sky-500 text-white' : 'bg-slate-200/70 dark:bg-white/10'
+                        }">
+                          ${letters[idx]}
+                        </span>
+                        <span class="text-sm sm:text-base font-medium leading-snug">${opt}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <!-- Prev / Next -->
+              <div class="mt-7 pt-4 border-t border-slate-300/30 dark:border-white/10 flex items-center justify-between">
+                <button onclick="moveExamQuestion(-1)" ${state.exam.currentIndex === 0 ? 'disabled' : ''} class="liquid-option px-4 py-2.5 rounded-2xl text-sm font-semibold flex items-center gap-1.5 disabled:opacity-40 cursor-pointer">
+                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                  <span>Câu trước</span>
+                </button>
+                <button onclick="moveExamQuestion(1)" ${state.exam.currentIndex === 49 ? 'disabled' : ''} class="liquid-option px-4 py-2.5 rounded-2xl text-sm font-semibold flex items-center gap-1.5 disabled:opacity-40 cursor-pointer">
+                  <span>Câu sau</span>
+                  <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Question Palette (4 cols) -->
+          <div class="lg:col-span-4">
+            <div class="liquid-glass rounded-3xl p-4 sm:p-5 sticky top-4">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-sm font-bold flex items-center gap-2">
+                  <i data-lucide="grid" class="w-4 h-4 text-sky-400"></i>
+                  <span>Bảng điều hướng 50 câu</span>
+                </h3>
+                <button onclick="confirmExitExam()" class="text-xs text-rose-400 hover:underline cursor-pointer">Thoát đề</button>
+              </div>
+
+              <div class="grid grid-cols-5 sm:grid-cols-10 lg:grid-cols-5 gap-2 max-h-[360px] overflow-y-auto p-1">
+                ${state.exam.questions.map((_, idx) => {
+                  const isCurrent = idx === state.exam.currentIndex;
+                  const isAnswered = state.exam.answers[idx] !== undefined;
+                  const isFlagged = state.exam.flagged[idx];
+
+                  let btnClass = 'bg-white/35 dark:bg-white/5 text-slate-600 dark:text-slate-300 border-white/20';
+                  if (isAnswered) btnClass = 'bg-sky-500/25 text-sky-700 dark:text-sky-200 border-sky-400/50 font-bold';
+                  if (isFlagged) btnClass = 'bg-amber-500/25 text-amber-700 dark:text-amber-200 border-amber-400/60 font-bold';
+                  if (isCurrent) btnClass += ' ring-2 ring-indigo-500 scale-105';
+
+                  return `
+                    <button onclick="jumpExamQuestion(${idx})" class="h-9 rounded-xl border text-xs transition-all cursor-pointer relative flex items-center justify-center ${btnClass}">
+                      ${idx + 1}
+                      ${isFlagged ? '<span class="w-1.5 h-1.5 rounded-full bg-amber-400 absolute top-1 right-1"></span>' : ''}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-slate-300/30 dark:border-white/10 flex flex-wrap gap-3 text-[11px] text-slate-500 dark:text-slate-400">
+                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-sky-500/30 border border-sky-400"></span> Đã chọn</span>
+                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-500/30 border border-amber-400"></span> Xem lại</span>
+                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-white/20 border border-white/20"></span> Chưa làm</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectExamAnswer(qIdx, optIdx) {
+      state.exam.answers[qIdx] = optIdx;
+      renderWorkspace();
+    }
+
+    function toggleExamFlag(qIdx) {
+      state.exam.flagged[qIdx] = !state.exam.flagged[qIdx];
+      renderWorkspace();
+    }
+
+    function moveExamQuestion(delta) {
+      const next = state.exam.currentIndex + delta;
+      if (next >= 0 && next < 50) {
+        state.exam.currentIndex = next;
+        renderWorkspace();
+      }
+    }
+
+    function jumpExamQuestion(idx) {
+      state.exam.currentIndex = idx;
+      renderWorkspace();
+    }
+
+    function confirmSubmitExam() {
+      const answeredCount = Object.keys(state.exam.answers).length;
+      const unanswered = 50 - answeredCount;
+      openConfirmModal(
+        'Nộp bài thi 50 câu?',
+        unanswered > 0 
+          ? `Bạn còn ${unanswered} câu chưa chọn đáp án. Bạn có chắc chắn muốn nộp bài và xem điểm ngay không?`
+          : 'Bạn đã hoàn thành tất cả 50 câu! Xác nhận nộp bài để xem kết quả chi tiết?',
+        () => submitExam50(false)
+      );
+    }
+
+    function confirmExitExam() {
+      openConfirmModal(
+        'Thoát khỏi đề thi?',
+        'Tiến trình làm đề 50 câu hiện tại sẽ không được lưu. Bạn có chắc muốn thoát?',
+        () => {
+          if (examTimerInterval) clearInterval(examTimerInterval);
+          state.exam.active = false;
+          renderWorkspace();
+        }
+      );
+    }
+
+    function submitExam50(autoTimeout) {
+      if (examTimerInterval) clearInterval(examTimerInterval);
+      state.exam.submitted = true;
+      
+      // Save wrong answers into quizProgress so user can practice them later!
+      state.exam.questions.forEach((q, idx) => {
+        const userAns = state.exam.answers[idx];
+        if (userAns !== undefined && userAns !== q.correct) {
+          if (!state.quizProgress[q.id]) {
+            state.quizProgress[q.id] = { wrongAttempts: [0], solved: false };
+          } else if (state.quizProgress[q.id].wrongAttempts.length === 0) {
+            state.quizProgress[q.id].wrongAttempts.push(0);
+          }
+        }
+      });
+      saveState();
+      renderWorkspace();
+      triggerCelebration();
+    }
+
+    function renderExamResult(container) {
+      let correctCount = 0;
+      state.exam.questions.forEach((q, idx) => {
+        if (state.exam.answers[idx] === q.correct) correctCount++;
+      });
+
+      const score10 = ((correctCount / 50) * 10).toFixed(2);
+      const wrongCount = 50 - correctCount;
+      const letters = ['A', 'B', 'C', 'D'];
+
+      const filteredReview = state.exam.questions.map((q, idx) => ({
+        ...q,
+        idx,
+        userAns: state.exam.answers[idx],
+        isCorrect: state.exam.answers[idx] === q.correct
+      })).filter(item => {
+        if (state.exam.reviewFilter === 'WRONG') return !item.isCorrect;
+        if (state.exam.reviewFilter === 'CORRECT') return item.isCorrect;
+        return true;
+      });
+
+      container.innerHTML = `
+        <div class="space-y-6 animate-slide-up">
+          <!-- Score Summary Card -->
+          <div class="liquid-glass-elevated rounded-3xl p-6 sm:p-8 text-center relative overflow-hidden">
+            <span class="inline-block px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-500 dark:text-emerald-300 border border-emerald-400/30 mb-3">
+              Kết quả bài thi 50 câu
+            </span>
+            <div class="text-5xl sm:text-6xl font-extrabold bg-gradient-to-r from-sky-400 via-indigo-400 to-emerald-400 bg-clip-text text-transparent my-2">
+              ${score10} <span class="text-xl text-slate-400">/ 10 điểm</span>
+            </div>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 mb-6">
+              Bạn trả lời đúng <strong class="text-emerald-400">${correctCount}/50</strong> câu (${Math.round((correctCount/50)*100)}%)
+            </p>
+
+            <div class="flex flex-wrap items-center justify-center gap-3">
+              <button onclick="startExam50(true)" class="liquid-btn-primary text-white font-bold px-6 py-3 rounded-2xl text-sm flex items-center gap-2 cursor-pointer">
+                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                <span>Tạo đề 50 câu mới</span>
+              </button>
+              <button onclick="setExamReviewFilter('WRONG')" class="liquid-option font-semibold px-5 py-3 rounded-2xl text-sm flex items-center gap-2 cursor-pointer">
+                <i data-lucide="x-circle" class="w-4 h-4 text-rose-400"></i>
+                <span>Xem ${wrongCount} câu sai / chưa làm</span>
+              </button>
+              <button onclick="setExamReviewFilter('ALL')" class="liquid-option font-semibold px-5 py-3 rounded-2xl text-sm cursor-pointer">
+                Xem tất cả 50 câu
+              </button>
+            </div>
+          </div>
+
+          <!-- Detailed Review List -->
+          <div class="space-y-4">
+            ${filteredReview.map(item => `
+              <div class="liquid-glass rounded-3xl p-5 sm:p-6 border-l-4 ${item.isCorrect ? 'border-l-emerald-400' : 'border-l-rose-500'}">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${item.isCorrect ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400'}">
+                    Câu ${item.idx + 1} • ${item.isCorrect ? 'Đúng' : (item.userAns === undefined ? 'Bỏ trống' : 'Sai')}
+                  </span>
+                  <span class="text-xs text-slate-400">${item.part}</span>
+                </div>
+                <h4 class="font-bold text-base mb-4">${item.q}</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4">
+                  ${item.options.map((opt, oIdx) => {
+                    const isRight = oIdx === item.correct;
+                    const isPicked = oIdx === item.userAns;
+                    let cls = 'bg-white/25 dark:bg-white/5 border-white/15 opacity-75';
+                    if (isRight) cls = 'bg-emerald-500/20 border-emerald-400/60 text-emerald-700 dark:text-emerald-200 font-semibold opacity-100';
+                    else if (isPicked && !isRight) cls = 'bg-rose-500/20 border-rose-400/60 text-rose-700 dark:text-rose-200 line-through opacity-100';
+
+                    return `
+                      <div class="p-3 rounded-xl border text-xs sm:text-sm flex items-center gap-2.5 ${cls}">
+                        <span class="font-bold">${letters[oIdx]}.</span>
+                        <span>${opt}</span>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+                <div class="text-xs sm:text-sm p-3.5 rounded-2xl bg-sky-500/10 border border-sky-400/25 text-slate-700 dark:text-slate-200">
+                  <strong>Giải thích:</strong> ${item.exp}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function setExamReviewFilter(filter) {
+      state.exam.reviewFilter = filter;
+      renderWorkspace();
+    }
+
+    // =========================================================================
+    // 7. MODULE C: ĐIỀN KHUYẾT TƯƠNG TÁC (12 CÂU TRANG 1)
+    // =========================================================================
+    function renderFillBlanks(container) {
+      const item = FILL_BLANKS_DATA[state.fillIndex];
+      const isSolved = !!state.fillSolved[item.id];
+      const solvedTotal = Object.keys(state.fillSolved).length;
+
+      // Word bank chips (all 12 answers shuffled)
+      const wordBank = FILL_BLANKS_DATA.map(x => x.answer);
+
+      container.innerHTML = `
+        <div class="space-y-5 animate-slide-up">
+          <!-- Header Stats -->
+          <div class="liquid-glass rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold">Phần 1: Điền khuyết & Khái niệm cốt lõi (Trang 1)</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Gõ từ khóa chính xác hoặc bấm chọn từ gợi ý bên dưới để hoàn thiện khái niệm</p>
+            </div>
+            <span class="px-3.5 py-1.5 rounded-2xl bg-emerald-500/15 text-emerald-500 dark:text-emerald-300 border border-emerald-400/30 text-xs font-bold">
+              Đã thuộc: ${solvedTotal} / ${FILL_BLANKS_DATA.length} khái niệm
+            </span>
+          </div>
+
+          <!-- Interactive Card -->
+          <div id="fill-card" class="liquid-glass-elevated rounded-3xl p-6 sm:p-8">
+            <div class="flex items-center justify-between mb-5">
+              <span class="px-3 py-1 rounded-xl text-xs font-bold bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-400/25">
+                Khái niệm ${state.fillIndex + 1} / ${FILL_BLANKS_DATA.length}
+              </span>
+              <span class="text-xs text-slate-400 italic">Gợi ý: ${item.hint}</span>
+            </div>
+
+            <!-- Sentence with Inline Blank -->
+            <div class="text-lg sm:text-xl font-semibold leading-loose p-5 sm:p-6 rounded-2xl bg-white/35 dark:bg-white/5 border border-white/25 mb-6">
+              <span>${item.before}</span>
+              ${isSolved ? `
+                <span class="inline-block px-3.5 py-0.5 mx-1 rounded-xl bg-emerald-500/25 text-emerald-600 dark:text-emerald-300 border border-emerald-400 font-extrabold animate-pop">
+                  ${item.answer}
+                </span>
+              ` : `
+                <input 
+                  id="fill-input-box"
+                  type="text" 
+                  value="${state.fillInput}"
+                  oninput="state.fillInput = this.value"
+                  onkeydown="if(event.key === 'Enter') checkFillBlank()"
+                  placeholder="... nhập hoặc chọn từ ..."
+                  class="inline-block min-w-[210px] sm:min-w-[260px] px-3.5 py-1 mx-1 rounded-xl bg-sky-500/15 border-2 border-dashed border-sky-400 text-sky-700 dark:text-sky-200 font-bold text-center outline-none focus:border-solid focus:bg-sky-500/25 transition-all"
+                />
+              `}
+              <span>${item.after}</span>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center gap-3 mb-7">
+              ${!isSolved ? `
+                <button onclick="checkFillBlank()" class="liquid-btn-primary text-white font-bold px-6 py-2.5 rounded-2xl text-sm flex items-center gap-2 cursor-pointer">
+                  <i data-lucide="check" class="w-4 h-4"></i>
+                  <span>Kiểm tra đáp án</span>
+                </button>
+                <button onclick="revealFillBlank()" class="liquid-option font-semibold px-4 py-2.5 rounded-2xl text-sm flex items-center gap-1.5 cursor-pointer">
+                  <i data-lucide="eye" class="w-4 h-4"></i>
+                  <span>Hiện đáp án</span>
+                </button>
+              ` : `
+                <div class="flex items-center gap-2 text-emerald-500 dark:text-emerald-300 font-bold text-sm">
+                  <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                  <span>Chính xác! Bạn đã nắm vững khái niệm này.</span>
+                </div>
+              `}
+            </div>
+
+            <!-- Word Bank Chips -->
+            <div class="pt-5 border-t border-slate-300/30 dark:border-white/10">
+              <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Ngân hàng từ khóa (Bấm để điền nhanh):</p>
+              <div class="flex flex-wrap gap-2">
+                ${wordBank.map(word => {
+                  const used = Object.keys(state.fillSolved).some(id => FILL_BLANKS_DATA.find(x => x.id === id)?.answer === word);
+                  return `
+                    <button 
+                      onclick="pickWordChip('${word.replace(/'/g, "\\'")}')"
+                      class="word-chip px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border cursor-pointer ${
+                        used 
+                          ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-600 dark:text-emerald-300 opacity-70' 
+                          : 'liquid-option'
+                      }"
+                    >
+                      ${word}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="mt-7 pt-4 border-t border-slate-300/30 dark:border-white/10 flex items-center justify-between">
+              <button onclick="moveFillBlank(-1)" class="liquid-option px-4 py-2.5 rounded-2xl text-sm font-semibold flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                <span>Câu trước</span>
+              </button>
+              <button onclick="moveFillBlank(1)" class="liquid-btn-primary text-white px-5 py-2.5 rounded-2xl text-sm font-bold flex items-center gap-1.5 cursor-pointer">
+                <span>Câu tiếp theo</span>
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function normalizeText(str) {
+      return str.toLowerCase().trim().replace(/\s+/g, ' ').replace(/í/g, 'ý');
+    }
+
+    function pickWordChip(word) {
+      const item = FILL_BLANKS_DATA[state.fillIndex];
+      if (state.fillSolved[item.id]) return;
+      state.fillInput = word;
+      checkFillBlank();
+    }
+
+    function checkFillBlank() {
+      const item = FILL_BLANKS_DATA[state.fillIndex];
+      if (normalizeText(state.fillInput) === normalizeText(item.answer)) {
+        state.fillSolved[item.id] = true;
+        state.fillInput = '';
+        saveState();
+        renderWorkspace();
+        triggerCelebration();
+      } else {
+        const card = document.getElementById('fill-card');
+        if (card) {
+          card.classList.remove('animate-shake');
+          void card.offsetWidth;
+          card.classList.add('animate-shake');
+        }
+        renderWorkspace();
+      }
+    }
+
+    function revealFillBlank() {
+      const item = FILL_BLANKS_DATA[state.fillIndex];
+      state.fillSolved[item.id] = true;
+      state.fillInput = '';
+      saveState();
+      renderWorkspace();
+    }
+
+    function moveFillBlank(delta) {
+      state.fillIndex = (state.fillIndex + delta + FILL_BLANKS_DATA.length) % FILL_BLANKS_DATA.length;
+      state.fillInput = '';
+      renderWorkspace();
+    }
+
+    // =========================================================================
+    // 8. MODULE D: PHÂN TÍCH TÌNH HUỐNG & XÁC ĐỊNH LỖI (8 TÌNH HUỐNG TRANG 2-3)
+    // =========================================================================
+    function renderCaseStudies(container) {
+      const c = CASE_STUDIES_DATA[state.caseIndex];
+      const prog = state.caseProgress[c.id] || { faultWrong: [], faultSolved: false, liabWrong: [], liabSolved: false };
+      const bothSolved = prog.faultSolved && prog.liabSolved;
+
+      container.innerHTML = `
+        <div class="space-y-5 animate-slide-up">
+          <!-- Case Selector Pills -->
+          <div class="liquid-glass rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-1.5">
+              ${CASE_STUDIES_DATA.map((item, idx) => {
+                const p = state.caseProgress[item.id];
+                const done = p && p.faultSolved && p.liabSolved;
+                const active = idx === state.caseIndex;
+                return `
+                  <button onclick="selectCaseStudy(${idx})" class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                    active 
+                      ? 'liquid-btn-primary text-white' 
+                      : done 
+                        ? 'bg-emerald-500/20 text-emerald-500 dark:text-emerald-300 border border-emerald-400/30'
+                        : 'bg-white/35 dark:bg-white/5 text-slate-600 dark:text-slate-300'
+                  }">
+                    <span>TH ${idx + 1}</span>
+                    ${done ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">
+              Chọn tới khi đúng cả 2 tiêu chí
+            </span>
+          </div>
+
+          <!-- Case Card -->
+          <div class="liquid-glass-elevated rounded-3xl p-6 sm:p-8">
+            <div class="flex items-center gap-2 text-amber-500 dark:text-amber-300 text-xs font-bold uppercase tracking-wider mb-2">
+              <i data-lucide="scale" class="w-4 h-4"></i>
+              <span>${c.title}</span>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white/40 dark:bg-white/5 border border-white/25 text-base sm:text-lg font-semibold leading-relaxed mb-7">
+              ${c.scenario}
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <!-- Step 1: Xác định Lỗi -->
+              <div>
+                <h3 class="text-sm font-bold uppercase tracking-wider text-sky-600 dark:text-sky-300 mb-3 flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-lg bg-sky-500/20 flex items-center justify-center text-xs">1</span>
+                  <span>Xác định yếu tố Lỗi:</span>
+                </h3>
+                <div class="space-y-2.5">
+                  ${c.faultOptions.map((opt, idx) => {
+                    const isWrong = prog.faultWrong.includes(idx);
+                    const isRight = prog.faultSolved && opt === c.correctFault;
+                    return `
+                      <button 
+                        onclick="handleCaseFault('${c.id}', ${idx})"
+                        ${isWrong || prog.faultSolved ? 'disabled' : ''}
+                        class="liquid-option ${isWrong ? 'is-wrong' : ''} ${isRight ? 'is-correct' : ''} w-full text-left p-3.5 rounded-2xl text-sm font-medium flex items-center justify-between gap-2 cursor-pointer"
+                      >
+                        <span>${opt}</span>
+                        ${isRight ? '<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>' : ''}
+                        ${isWrong ? '<i data-lucide="x-circle" class="w-4 h-4 text-rose-400 shrink-0"></i>' : ''}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <!-- Step 2: Xác định Trách nhiệm pháp lý -->
+              <div>
+                <h3 class="text-sm font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-300 mb-3 flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-lg bg-indigo-500/20 flex items-center justify-center text-xs">2</span>
+                  <span>Xác định Trách nhiệm pháp lý:</span>
+                </h3>
+                <div class="space-y-2.5">
+                  ${c.liabilityOptions.map((opt, idx) => {
+                    const isWrong = prog.liabWrong.includes(idx);
+                    const isRight = prog.liabSolved && opt === c.correctLiability;
+                    return `
+                      <button 
+                        onclick="handleCaseLiab('${c.id}', ${idx})"
+                        ${isWrong || prog.liabSolved ? 'disabled' : ''}
+                        class="liquid-option ${isWrong ? 'is-wrong' : ''} ${isRight ? 'is-correct' : ''} w-full text-left p-3.5 rounded-2xl text-sm font-medium flex items-center justify-between gap-2 cursor-pointer"
+                      >
+                        <span>${opt}</span>
+                        ${isRight ? '<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>' : ''}
+                        ${isWrong ? '<i data-lucide="x-circle" class="w-4 h-4 text-rose-400 shrink-0"></i>' : ''}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+
+            <!-- Explanation once solved -->
+            ${bothSolved ? `
+              <div class="mt-6 p-5 rounded-2xl bg-emerald-500/15 border border-emerald-400/40 animate-slide-up">
+                <h4 class="text-sm font-bold text-emerald-600 dark:text-emerald-300 mb-1 flex items-center gap-2">
+                  <i data-lucide="sparkles" class="w-4 h-4"></i>
+                  <span>Phân tích tình huống chuẩn xác:</span>
+                </h4>
+                <p class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">${c.explanation}</p>
+              </div>
+            ` : ''}
+
+            <!-- Footer Controls -->
+            <div class="mt-7 pt-4 border-t border-slate-300/30 dark:border-white/10 flex items-center justify-between">
+              <button onclick="selectCaseStudy((state.caseIndex - 1 + CASE_STUDIES_DATA.length) % CASE_STUDIES_DATA.length)" class="liquid-option px-4 py-2.5 rounded-2xl text-sm font-semibold flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                <span>Tình huống trước</span>
+              </button>
+              <button onclick="selectCaseStudy((state.caseIndex + 1) % CASE_STUDIES_DATA.length)" class="liquid-btn-primary text-white px-5 py-2.5 rounded-2xl text-sm font-bold flex items-center gap-1.5 cursor-pointer">
+                <span>Tình huống tiếp theo</span>
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectCaseStudy(idx) {
+      state.caseIndex = idx;
+      renderWorkspace();
+    }
+
+    function handleCaseFault(caseId, optIdx) {
+      const c = CASE_STUDIES_DATA.find(x => x.id === caseId);
+      if (!state.caseProgress[caseId]) {
+        state.caseProgress[caseId] = { faultWrong: [], faultSolved: false, liabWrong: [], liabSolved: false };
+      }
+      const p = state.caseProgress[caseId];
+      if (c.faultOptions[optIdx] === c.correctFault) {
+        p.faultSolved = true;
+        if (p.liabSolved) triggerCelebration();
+      } else {
+        p.faultWrong.push(optIdx);
+      }
+      saveState();
+      renderWorkspace();
+    }
+
+    function handleCaseLiab(caseId, optIdx) {
+      const c = CASE_STUDIES_DATA.find(x => x.id === caseId);
+      if (!state.caseProgress[caseId]) {
+        state.caseProgress[caseId] = { faultWrong: [], faultSolved: false, liabWrong: [], liabSolved: false };
+      }
+      const p = state.caseProgress[caseId];
+      if (c.liabilityOptions[optIdx] === c.correctLiability) {
+        p.liabSolved = true;
+        if (p.faultSolved) triggerCelebration();
+      } else {
+        p.liabWrong.push(optIdx);
+      }
+      saveState();
+      renderWorkspace();
+    }
+
+    // =========================================================================
+    // 9. MODALS: SEARCH, STATS & CUSTOM CONFIRM
+    // =========================================================================
+    function toggleSearchModal() {
+      const modal = document.getElementById('search-modal');
+      const isHidden = modal.classList.contains('hidden');
+      if (isHidden) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        setTimeout(() => document.getElementById('search-input')?.focus(), 80);
+      } else {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function handleSearch(keyword) {
+      const box = document.getElementById('search-results');
+      const kw = keyword.trim().toLowerCase();
+      if (!kw) {
+        box.innerHTML = `<p class="text-sm text-slate-400 text-center py-8">Gõ từ khóa để tra cứu nhanh toàn bộ ngân hàng câu hỏi...</p>`;
+        return;
+      }
+
+      const matchedQuiz = QUIZ_BANK.filter(q => 
+        q.q.toLowerCase().includes(kw) || 
+        q.options.some(o => o.toLowerCase().includes(kw))
+      );
+
+      if (matchedQuiz.length === 0) {
+        box.innerHTML = `<p class="text-sm text-slate-400 text-center py-8">Không tìm thấy câu hỏi nào khớp với "${keyword}".</p>`;
+        return;
+      }
+
+      box.innerHTML = matchedQuiz.slice(0, 25).map(q => `
+        <div onclick="jumpToSearchedQuiz('${q.id}')" class="liquid-option p-3.5 rounded-2xl cursor-pointer">
+          <div class="text-[11px] font-bold text-sky-400 mb-1">${q.part}</div>
+          <div class="text-sm font-semibold mb-1.5">${q.q}</div>
+          <div class="text-xs text-emerald-500 dark:text-emerald-300 font-medium">
+            ✓ Đáp án đúng: ${q.options[q.correct]}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function jumpToSearchedQuiz(qId) {
+      toggleSearchModal();
+      state.quizFilter = 'ALL';
+      const idx = QUIZ_BANK.findIndex(q => q.id === qId);
+      if (idx !== -1) {
+        state.quizIndex = idx;
+      }
+      switchTab('quiz');
+    }
+
+    function toggleStatsModal() {
+      const modal = document.getElementById('stats-modal');
+      const isHidden = modal.classList.contains('hidden');
+      if (isHidden) {
+        renderStatsBody();
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        lucide.createIcons();
+      } else {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function renderStatsBody() {
+      const solvedQuiz = Object.values(state.quizProgress).filter(p => p.solved).length;
+      const solvedFill = Object.keys(state.fillSolved).length;
+      const solvedCases = Object.values(state.caseProgress).filter(p => p.faultSolved && p.liabSolved).length;
+
+      document.getElementById('stats-body').innerHTML = `
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="liquid-glass p-4 rounded-2xl">
+            <div class="text-2xl font-extrabold text-sky-400">${solvedQuiz}/${QUIZ_BANK.length}</div>
+            <div class="text-xs text-slate-400 mt-1">Trắc nghiệm</div>
+          </div>
+          <div class="liquid-glass p-4 rounded-2xl">
+            <div class="text-2xl font-extrabold text-indigo-400">${solvedFill}/${FILL_BLANKS_DATA.length}</div>
+            <div class="text-xs text-slate-400 mt-1">Điền khuyết</div>
+          </div>
+          <div class="liquid-glass p-4 rounded-2xl">
+            <div class="text-2xl font-extrabold text-emerald-400">${solvedCases}/${CASE_STUDIES_DATA.length}</div>
+            <div class="text-xs text-slate-400 mt-1">Tình huống</div>
+          </div>
+        </div>
+        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+          Mẹo ôn thi đạt điểm A: Hãy luyện tập toàn bộ 142 câu trắc nghiệm ở chế độ "Chọn tới khi đúng", sau đó làm liên tiếp 3 đề 50 câu ngẫu nhiên để đạt trên 9.0 điểm!
+        </p>
+      `;
+    }
+
+    function resetAllProgress() {
+      openConfirmModal(
+        'Xóa toàn bộ tiến độ ôn tập?',
+        'Tất cả lịch sử câu đúng/sai sẽ được đặt lại về ban đầu.',
+        () => {
+          state.quizProgress = {};
+          state.fillSolved = {};
+          state.caseProgress = {};
+          saveState();
+          toggleStatsModal();
+          renderWorkspace();
+        }
+      );
+    }
+
+    function openConfirmModal(title, desc, onConfirm) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-desc').textContent = desc;
+      const yesBtn = document.getElementById('confirm-yes-btn');
+      yesBtn.onclick = () => {
+        closeConfirmModal();
+        onConfirm();
+      };
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 10. INITIALIZATION
+    // =========================================================================
+    window.onload = function() {
+      loadState();
+      updateNavTabs();
+      updateMasteryIndicator();
+      renderWorkspace();
+    };
+  </script>
+</body>
+</html>
